@@ -1,0 +1,4210 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libro di vetta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 28 L12 10 L17 18 L21 13 L30 28 Z' fill='%232f4a3b'/%3E%3Ccircle cx='24' cy='7' r='3' fill='%23b0552f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Work+Sans:wght@300..600&display=swap" rel="stylesheet">
+<style>
+:root{--terra:#b0552f;--ink:#2b2a26;--avorio:#f4eee3;--muted:#76705f;--rule:#dcd2c0;--bosco:#2f4a3b;--carta:#ebe3d4;--pad:56px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--avorio);color:var(--ink);font-family:'Work Sans',system-ui,sans-serif;font-feature-settings:"tnum" 1,"lnum" 1;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.f{font-family:'Fraunces',Georgia,serif}.it{font-style:italic}
+.lab{font-size:12.5px;color:var(--muted);letter-spacing:.2px}
+.v{font-family:'Fraunces',Georgia,serif;font-size:32px;font-weight:400;line-height:1.1}
+.v small{font-size:15px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;font-size:15px;font-weight:500}
+.btn.pri{background:var(--terra);color:#fff}.btn.out{border:1px solid var(--ink)}
+.btn[disabled]{opacity:.4;cursor:default}
+.nascosto{display:none!important}
+
+/* --- segnaposto: un solo sistema in tutta l'app --- */
+.mk{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--terra);border:2px solid #fbf7ef;color:#fff;font:600 10.5px/18px 'Work Sans',sans-serif;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.3);transition:opacity .2s}
+.mk.sel{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:13px;line-height:26px;box-shadow:0 0 0 7px rgba(176,85,47,.32),0 1px 6px rgba(0,0,0,.3);z-index:2}
+.mk.end{width:18px;height:18px;margin:-9px 0 0 -9px;background:#fbf7ef;border:3px solid var(--terra)}
+.mk.cur{width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--ink);border:2px solid #fbf7ef}
+.mk-et{position:absolute;left:38px;top:50%;transform:translateY(-50%);background:rgba(244,238,227,.95);padding:5px 10px;font:400 16px/1.2 'Fraunces',serif;color:var(--ink);white-space:nowrap;box-shadow:none;text-align:left}
+.mk-et small{font:400 12px 'Work Sans',sans-serif;color:var(--muted)}
+.dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--terra);box-shadow:0 0 0 2px var(--avorio)}
+.dot.sel{width:14px;height:14px;margin:-7px 0 0 -7px;box-shadow:0 0 0 2px var(--avorio),0 0 0 7px rgba(176,85,47,.28)}
+.dot.end{background:var(--avorio);box-shadow:inset 0 0 0 2.5px var(--terra),0 0 0 2px var(--avorio)}
+.dot.btn-dot{cursor:pointer}
+
+/* --- navigazione --- */
+.nav{position:absolute;left:var(--pad);right:var(--pad);top:28px;display:flex;align-items:center;z-index:5;color:#f4eee3}
+.nav.scura{color:var(--ink)}
+.nav .marchio{font:italic 500 26px 'Fraunces',serif}
+.nav nav{display:flex;gap:30px;margin-left:58px;font-size:14.5px}
+.nav nav button{opacity:.88;padding-bottom:3px}
+.nav nav button.att{opacity:1;border-bottom:1.5px solid currentColor}
+.nav nav button[disabled]{opacity:.45;cursor:default}
+.nav nav button[disabled]::after{content:' · presto';font-size:11px}
+.nav .tu{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--terra);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px currentColor}
+
+/* --- fascia fotografica --- */
+.banda{position:relative;width:100%;height:clamp(460px,47vw,900px);overflow:hidden;background:#2b2a26}
+.banda>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,22,18,.5) 0%,rgba(25,22,18,0) 16%,rgba(25,22,18,0) 50%,rgba(25,22,18,.76) 100%);pointer-events:none}
+.didasc{position:absolute;left:var(--pad);bottom:54px;width:min(900px,48%);color:#f6f1e7}
+.didasc .meta{font-size:13px;opacity:.9}
+.didasc p{font:italic 300 clamp(26px,2.4vw,40px)/1.16 'Fraunces',serif;margin-top:10px;outline:none;text-wrap:balance}
+.didasc p:empty::before{content:'Scrivi una didascalia…';opacity:.55}
+.miniature{position:absolute;right:var(--pad);bottom:58px;display:flex;gap:12px;max-width:46%;overflow-x:auto;padding:4px;scrollbar-width:none}
+.miniature button{flex:none;width:126px;height:84px;opacity:.8}
+.miniature button.sel{opacity:1;outline:2px solid #f4eee3;outline-offset:3px}
+.miniature img{width:100%;height:100%;object-fit:cover;display:block}
+.vuota{display:flex;align-items:center;justify-content:center;color:#f4eee3;background:linear-gradient(160deg,#4a5a4a,#2b2a26)}
+
+/* --- intestazione della gita --- */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 594px;gap:104px;padding:44px var(--pad) 0}
+.intro h1{font:500 clamp(40px,3.4vw,64px)/1.02 'Fraunces',serif;letter-spacing:-.7px;margin-top:10px}
+.libro{display:grid;grid-template-columns:112px 1fr;gap:18px;margin-top:18px}
+.libro p{font:400 21px/1.5 'Fraunces',serif;white-space:pre-wrap}
+.numeri{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.numeri>div{padding:9px 0 10px;border-bottom:1px solid var(--rule)}
+.numeri>div:nth-child(2n){padding-left:20px;border-left:1px solid var(--rule)}
+.meteo{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:14px;line-height:1.4;color:#4a463d}
+
+/* --- la giornata --- */
+.giornata{display:grid;grid-template-columns:600px minmax(0,1fr);gap:64px;padding:96px var(--pad) 20px}
+.riga{display:grid;grid-template-columns:56px 18px 1fr auto;align-items:center;gap:12px;min-height:56px;text-align:left;width:100%}
+.riga .q{font-size:13px;color:var(--muted)}
+.riga .ora{font-size:14px;color:var(--muted)}
+.riga .tit{font:400 19px 'Fraunces',serif}
+.riga.sel .tit{color:var(--terra)}
+.cronologia{position:relative}
+.cronologia::before{content:'';position:absolute;left:77px;top:28px;bottom:28px;width:1px;background:#cbbfa6}
+.figura{position:relative;width:100%;aspect-ratio:1144/725;overflow:hidden;background:linear-gradient(180deg,#d9dcd6 0%,#e7e2d6 60%,#d8cdb9 100%)}
+.figura canvas{display:block;position:absolute;inset:0}
+.segni3d{position:absolute;inset:0;pointer-events:none}
+.figura .tasti{position:absolute;right:14px;top:14px;display:flex;gap:1px;font-size:13px;z-index:3}
+.figura .tasti button{background:rgba(244,238,227,.92);padding:6px 11px}
+.figura .tasti button.att{background:var(--bosco);color:var(--avorio)}
+.figura .eti{position:absolute;left:16px;top:14px;background:rgba(244,238,227,.92);padding:6px 11px;font-size:13px;z-index:3}
+.figura .credit{position:absolute;left:16px;bottom:10px;font-size:11px;color:#f4eee3;background:rgba(28,26,22,.45);padding:3px 8px;z-index:3}
+.figura .attesa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#4a463d}
+.profilo{position:relative;height:110px;cursor:crosshair}
+.profilo svg{position:absolute;inset:0;width:100%;height:100%}
+.profilo .cursore{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);pointer-events:none}
+.profilo .tip{position:absolute;top:-30px;transform:translateX(-50%);background:var(--ink);color:var(--avorio);font-size:12px;padding:3px 8px;white-space:nowrap;pointer-events:none}
+.assekm{position:relative;height:18px;margin-top:8px}
+.assekm span{position:absolute;white-space:nowrap}
+.dacollocare{margin-top:26px;padding-top:14px;border-top:1px solid var(--rule)}
+.dacollocare .lista{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.dacollocare button{position:relative;width:120px}
+.dacollocare img{width:120px;height:80px;object-fit:cover;display:block;outline:2px dashed var(--terra);outline-offset:-2px}
+.dacollocare button.att img{outline-style:solid;outline-width:3px}
+.dacollocare span{display:block;font-size:12px;color:var(--muted);margin-top:4px;text-align:left}
+.persone{display:flex;flex-direction:column;gap:12px;margin-top:12px;font-size:15px}
+.persone div{display:flex;align-items:center;gap:12px}
+.av{width:34px;height:34px;border-radius:50%;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.piede{display:flex;justify-content:space-between;align-items:center;padding:28px var(--pad) 36px;border-top:1px solid var(--rule);margin-top:40px;font-size:13px;color:var(--muted)}
+
+/* --- nuova gita --- */
+.testata{position:relative;height:300px;background:linear-gradient(180deg,#e9e1cf,#f4eee3)}
+.testata h1{position:absolute;left:var(--pad);bottom:64px;font:400 clamp(56px,5vw,96px)/1 'Fraunces',serif;letter-spacing:-1px}
+.testata p{position:absolute;left:var(--pad);bottom:16px;font:italic 300 22px 'Fraunces',serif;color:#4a463d}
+.modulo{display:grid;grid-template-columns:minmax(0,1040px) 600px;gap:110px;padding:56px var(--pad) 20px;align-items:start}
+.sez{padding:40px 0 48px;border-top:1px solid var(--ink)}
+.sez h2{font:500 34px 'Fraunces',serif}
+.sez h2 b{font-weight:400;color:var(--terra);margin-right:22px}
+.sez>p{font-size:16px;color:#4a463d;margin-top:8px;line-height:1.55;max-width:820px}
+.caduta{margin-top:24px;border:1.5px dashed #b9ab92;padding:40px;text-align:center;background:#efe8db;transition:background .15s}
+.caduta.sopra{background:#e4d9c6;border-color:var(--terra)}
+.caduta .f{font-size:26px}
+.scheda-file{display:grid;grid-template-columns:64px 1fr auto;gap:20px;align-items:center;padding:20px 24px;background:var(--carta);margin-top:20px}
+.griglia-foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:22px 18px;margin-top:24px}
+.griglia-foto figure{position:relative}
+.griglia-foto img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.griglia-foto .mk{left:20px;top:20px}
+.griglia-foto figcaption{font-size:13px;margin-top:8px;line-height:1.4}
+.griglia-foto figure.senza img{outline:2px dashed var(--terra);outline-offset:-2px;filter:saturate(.7)}
+.campo{margin-top:26px}
+.campo input,.campo textarea{width:100%;font:400 24px 'Fraunces',serif;border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:8px 0 10px;outline:none;color:var(--ink)}
+.campo textarea{font-size:21px;line-height:38px;border:0;resize:vertical;min-height:194px;background:repeating-linear-gradient(180deg,transparent 0,transparent 37px,#cdbfa6 37px,#cdbfa6 38px);padding:0}
+.seg{display:inline-flex;border:1px solid var(--ink);margin-top:10px}
+.seg button{padding:9px 18px;font-size:15px;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button.att{background:var(--ink);color:var(--avorio)}
+.errore{margin-top:16px;color:#8a2a10;font-size:15px}
+.anteprima{position:sticky;top:24px;padding-top:40px;border-top:1px solid var(--ink)}
+
+@media (max-width:1300px){
+  :root{--pad:28px}
+  .intro,.giornata,.modulo{grid-template-columns:1fr;gap:48px}
+  .didasc{width:calc(100% - 2*var(--pad));bottom:130px}
+  .miniature{left:var(--pad);right:var(--pad);max-width:none;bottom:24px}
+  .miniature button{width:96px;height:64px}
+  .nav nav{margin-left:28px;gap:18px}
+  .anteprima{position:static}
+}
+
+/* --- diario --- */
+.banda.diario{height:clamp(420px,38vw,760px)}
+.dtit{position:absolute;left:var(--pad);bottom:58px;color:#f6f1e7}
+.dtit h1{font:400 clamp(72px,6vw,110px)/1 'Fraunces',serif;letter-spacing:-1.5px}
+.dtit p{font:italic 300 24px 'Fraunces',serif;margin-top:14px}
+.dnum{position:absolute;right:var(--pad);bottom:64px;display:flex;gap:44px;color:#f6f1e7}
+.dbarra{display:flex;align-items:center;gap:26px;padding:22px var(--pad);border-bottom:1px solid var(--rule);font-size:15px}
+.anni{display:flex;gap:2px}.anni button{padding:7px 14px;color:var(--muted)}.anni button.att{background:var(--ink);color:var(--avorio)}
+.caricamento{padding:60px var(--pad);font-size:16px;color:var(--muted)}
+.dvuoto{padding:110px var(--pad);max-width:900px}.dvuoto .f{font-size:44px}.dvuoto p{font-size:17px;color:#4a463d;margin:14px 0 26px;line-height:1.6}
+.mese{padding:100px var(--pad) 0}
+#dElenco{padding-bottom:110px}
+.mtit{display:flex;align-items:baseline;gap:22px;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:40px}
+.mtit h2{font-size:52px;font-weight:300}
+.gg,.gp{cursor:pointer}
+.gg{display:grid;grid-template-columns:minmax(0,1120fr) minmax(0,690fr);gap:56px;align-items:end}
+.gg .cop{position:relative}.gg img,.gg .nocop{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#d8cdb9}
+.gg h3{font:500 clamp(32px,2.6vw,46px)/1.05 'Fraunces',serif;margin-top:10px;letter-spacing:-.4px}
+.nota{font-size:20px;line-height:1.45;margin-top:14px;color:#3d3a33}
+.nf{position:absolute;left:16px;bottom:14px;font-size:12.5px;color:#f4eee3;background:rgba(28,26,22,.45);padding:3px 9px}
+.gnum{display:flex;gap:34px;margin-top:16px;padding-top:12px;border-top:1px solid var(--ink);flex-wrap:wrap}.gnum .v{font-size:26px}
+.gp{display:grid;grid-template-columns:minmax(0,620px) minmax(0,1fr);gap:44px;align-items:center;margin-top:56px}
+.gp.rientro{margin-left:26%}
+.gp img,.gp .nocop{width:100%;aspect-ratio:31/20;object-fit:cover;display:block;background:#d8cdb9}
+.nocop{display:flex!important;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:#e9e1cf!important}
+.nocop svg{width:78%;height:auto}
+.gp h3{font:500 34px/1.08 'Fraunces',serif;margin-top:8px}.gp .nota{font-size:18px}
+.gg:hover h3,.gp:hover h3{color:var(--terra)}
+@media (max-width:1300px){.gg,.gp{grid-template-columns:1fr;gap:20px}.gp.rientro{margin-left:0}.dnum{display:none}}
+
+/* --- etichette della carta sul 3D: cime, rifugi, laghi --- */
+.et-carta{position:absolute;transform:translate(-6px,-100%);white-space:nowrap;font:italic 400 15px/1 'Fraunces',serif;color:#3b3127;text-shadow:0 0 2px #f4eee3,0 0 4px #f4eee3,0 0 8px rgba(244,238,227,.9);pointer-events:none;padding-bottom:4px;transition:opacity .2s}
+.et-carta small{font:400 11.5px 'Work Sans',sans-serif;font-style:normal;color:#6b5a48}
+.et-carta .sim{display:inline-block;margin-right:5px;vertical-align:1px}
+.et-carta.cima .sim{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #3b3127}
+.et-carta.rifugio .sim,.et-carta.alpe .sim{width:7px;height:7px;background:#3b3127}
+.et-carta.alpe .sim{background:none;border:1.5px solid #3b3127}
+.et-carta.lago{color:#2f6f9a;font-size:16px;transform:translate(-50%,-50%)}
+
+/* --- ingresso, compagnia, ospite, gestione --- */
+.nav .tu{border:0;cursor:pointer;font:500 12px 'Work Sans',sans-serif}
+.ingresso{position:relative;min-height:100vh;background:linear-gradient(160deg,#4f6150 0%,#2f3a31 55%,#2b2a26 100%);color:#f6f1e7;display:flex;align-items:flex-end}
+.ing-testo{position:relative;padding:0 var(--pad) 90px;max-width:900px}
+.ing-testo .marchio{font-size:28px;margin-bottom:60px}
+.ing-testo h1{font:400 clamp(48px,5.4vw,92px)/1.02 'Fraunces',serif;letter-spacing:-1px}
+.ing-testo p{font-size:18px;line-height:1.6;margin-top:22px;color:rgba(246,241,231,.9);max-width:640px}
+.ing-testo .nota{font-size:14.5px;color:rgba(246,241,231,.7);margin-top:40px}
+.avviso{background:rgba(176,85,47,.25);border-left:3px solid var(--terra);padding:10px 14px;font-size:15px!important}
+.interruttore{display:flex;gap:16px;align-items:flex-start;cursor:pointer;font-size:15.5px;line-height:1.5}
+.interruttore input{display:none}
+.interruttore .sw{flex:none;width:46px;height:24px;border-radius:12px;background:#cfc5b2;position:relative;margin-top:2px;transition:background .15s}
+.interruttore .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fbf7ef;transition:left .15s}
+.interruttore input:checked+.sw{background:var(--bosco)}.interruttore input:checked+.sw::after{left:25px}
+.compagnia{margin-top:30px;padding:18px 20px 20px;background:var(--carta)}
+.compagnia p{font-size:15px;line-height:1.55;color:#4a463d;margin-top:8px}
+.compagnia .codice{font:500 40px/1 'Fraunces',serif;letter-spacing:4px;margin-top:4px}
+.compagnia .qr{width:132px;height:132px;background:#fff;padding:6px}.compagnia .qr svg{width:100%;height:100%;display:block}
+.banda.ospite{height:clamp(380px,40vw,640px)}
+.gsez{padding:44px var(--pad) 0}
+.gsez h2{font:500 30px 'Fraunces',serif;margin-bottom:16px}.gsez h2 small{font:400 15px 'Work Sans';color:var(--muted);margin-left:8px}
+.gsez p{font-size:15px;color:#4a463d;line-height:1.6}.gsez a{color:var(--terra)}
+.barra{height:12px;background:#e2d9c8;max-width:720px;margin-bottom:10px}.barra span{display:block;height:100%;background:var(--bosco)}
+.tab{border-top:1px solid var(--ink);max-width:1300px}
+.tr{display:grid;grid-template-columns:1.2fr 1.8fr 1fr .5fr .5fr 1fr .6fr;gap:16px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px;align-items:center}
+.tab.cod .tr{grid-template-columns:1fr 2fr 1fr 1fr .8fr .6fr}
+.tr.th{font-size:12.5px;color:var(--muted)}.tr span{overflow:hidden;text-overflow:ellipsis}
+.lnk{color:#8a2a10;text-decoration:underline;font-size:14px}
+.invita{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.invita input,.invita select{font:400 15px 'Work Sans';padding:0 12px;height:48px;border:1px solid var(--ink);background:#fbf7ef;min-width:220px}
+
+.esempio-link{padding:60px var(--pad) 0;font-size:15px}
+.ing-testo a{color:#f6f1e7}
+</style>
+<script type="importmap">{
+ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "exifr": "https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.esm.mjs"
+ }
+}</script>
+</head><body><div id="app"></div>
+<script src="config.js"></script>
+<script type="module">
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJS = (cb, mod) => function __require() {
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+
+// node_modules/qrcode-generator/qrcode.js
+var require_qrcode = __commonJS({
+  "node_modules/qrcode-generator/qrcode.js"(exports, module) {
+    var qrcode2 = function() {
+      var qrcode3 = function(typeNumber, errorCorrectionLevel) {
+        var PAD0 = 236;
+        var PAD1 = 17;
+        var _typeNumber = typeNumber;
+        var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+        var _modules = null;
+        var _moduleCount = 0;
+        var _dataCache = null;
+        var _dataList = [];
+        var _this = {};
+        var makeImpl = function(test, maskPattern) {
+          _moduleCount = _typeNumber * 4 + 17;
+          _modules = function(moduleCount) {
+            var modules = new Array(moduleCount);
+            for (var row = 0; row < moduleCount; row += 1) {
+              modules[row] = new Array(moduleCount);
+              for (var col = 0; col < moduleCount; col += 1) {
+                modules[row][col] = null;
+              }
+            }
+            return modules;
+          }(_moduleCount);
+          setupPositionProbePattern(0, 0);
+          setupPositionProbePattern(_moduleCount - 7, 0);
+          setupPositionProbePattern(0, _moduleCount - 7);
+          setupPositionAdjustPattern();
+          setupTimingPattern();
+          setupTypeInfo(test, maskPattern);
+          if (_typeNumber >= 7) {
+            setupTypeNumber(test);
+          }
+          if (_dataCache == null) {
+            _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+          }
+          mapData(_dataCache, maskPattern);
+        };
+        var setupPositionProbePattern = function(row, col) {
+          for (var r = -1; r <= 7; r += 1) {
+            if (row + r <= -1 || _moduleCount <= row + r) continue;
+            for (var c = -1; c <= 7; c += 1) {
+              if (col + c <= -1 || _moduleCount <= col + c) continue;
+              if (0 <= r && r <= 6 && (c == 0 || c == 6) || 0 <= c && c <= 6 && (r == 0 || r == 6) || 2 <= r && r <= 4 && 2 <= c && c <= 4) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        };
+        var getBestMaskPattern = function() {
+          var minLostPoint = 0;
+          var pattern = 0;
+          for (var i = 0; i < 8; i += 1) {
+            makeImpl(true, i);
+            var lostPoint = QRUtil.getLostPoint(_this);
+            if (i == 0 || minLostPoint > lostPoint) {
+              minLostPoint = lostPoint;
+              pattern = i;
+            }
+          }
+          return pattern;
+        };
+        var setupTimingPattern = function() {
+          for (var r = 8; r < _moduleCount - 8; r += 1) {
+            if (_modules[r][6] != null) {
+              continue;
+            }
+            _modules[r][6] = r % 2 == 0;
+          }
+          for (var c = 8; c < _moduleCount - 8; c += 1) {
+            if (_modules[6][c] != null) {
+              continue;
+            }
+            _modules[6][c] = c % 2 == 0;
+          }
+        };
+        var setupPositionAdjustPattern = function() {
+          var pos = QRUtil.getPatternPosition(_typeNumber);
+          for (var i = 0; i < pos.length; i += 1) {
+            for (var j = 0; j < pos.length; j += 1) {
+              var row = pos[i];
+              var col = pos[j];
+              if (_modules[row][col] != null) {
+                continue;
+              }
+              for (var r = -2; r <= 2; r += 1) {
+                for (var c = -2; c <= 2; c += 1) {
+                  if (r == -2 || r == 2 || c == -2 || c == 2 || r == 0 && c == 0) {
+                    _modules[row + r][col + c] = true;
+                  } else {
+                    _modules[row + r][col + c] = false;
+                  }
+                }
+              }
+            }
+          }
+        };
+        var setupTypeNumber = function(test) {
+          var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+          for (var i = 0; i < 18; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+          }
+          for (var i = 0; i < 18; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+          }
+        };
+        var setupTypeInfo = function(test, maskPattern) {
+          var data = _errorCorrectionLevel << 3 | maskPattern;
+          var bits = QRUtil.getBCHTypeInfo(data);
+          for (var i = 0; i < 15; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            if (i < 6) {
+              _modules[i][8] = mod;
+            } else if (i < 8) {
+              _modules[i + 1][8] = mod;
+            } else {
+              _modules[_moduleCount - 15 + i][8] = mod;
+            }
+          }
+          for (var i = 0; i < 15; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            if (i < 8) {
+              _modules[8][_moduleCount - i - 1] = mod;
+            } else if (i < 9) {
+              _modules[8][15 - i - 1 + 1] = mod;
+            } else {
+              _modules[8][15 - i - 1] = mod;
+            }
+          }
+          _modules[_moduleCount - 8][8] = !test;
+        };
+        var mapData = function(data, maskPattern) {
+          var inc = -1;
+          var row = _moduleCount - 1;
+          var bitIndex = 7;
+          var byteIndex = 0;
+          var maskFunc = QRUtil.getMaskFunction(maskPattern);
+          for (var col = _moduleCount - 1; col > 0; col -= 2) {
+            if (col == 6) col -= 1;
+            while (true) {
+              for (var c = 0; c < 2; c += 1) {
+                if (_modules[row][col - c] == null) {
+                  var dark = false;
+                  if (byteIndex < data.length) {
+                    dark = (data[byteIndex] >>> bitIndex & 1) == 1;
+                  }
+                  var mask = maskFunc(row, col - c);
+                  if (mask) {
+                    dark = !dark;
+                  }
+                  _modules[row][col - c] = dark;
+                  bitIndex -= 1;
+                  if (bitIndex == -1) {
+                    byteIndex += 1;
+                    bitIndex = 7;
+                  }
+                }
+              }
+              row += inc;
+              if (row < 0 || _moduleCount <= row) {
+                row -= inc;
+                inc = -inc;
+                break;
+              }
+            }
+          }
+        };
+        var createBytes = function(buffer, rsBlocks) {
+          var offset = 0;
+          var maxDcCount = 0;
+          var maxEcCount = 0;
+          var dcdata = new Array(rsBlocks.length);
+          var ecdata = new Array(rsBlocks.length);
+          for (var r = 0; r < rsBlocks.length; r += 1) {
+            var dcCount = rsBlocks[r].dataCount;
+            var ecCount = rsBlocks[r].totalCount - dcCount;
+            maxDcCount = Math.max(maxDcCount, dcCount);
+            maxEcCount = Math.max(maxEcCount, ecCount);
+            dcdata[r] = new Array(dcCount);
+            for (var i = 0; i < dcdata[r].length; i += 1) {
+              dcdata[r][i] = 255 & buffer.getBuffer()[i + offset];
+            }
+            offset += dcCount;
+            var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+            var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+            var modPoly = rawPoly.mod(rsPoly);
+            ecdata[r] = new Array(rsPoly.getLength() - 1);
+            for (var i = 0; i < ecdata[r].length; i += 1) {
+              var modIndex = i + modPoly.getLength() - ecdata[r].length;
+              ecdata[r][i] = modIndex >= 0 ? modPoly.getAt(modIndex) : 0;
+            }
+          }
+          var totalCodeCount = 0;
+          for (var i = 0; i < rsBlocks.length; i += 1) {
+            totalCodeCount += rsBlocks[i].totalCount;
+          }
+          var data = new Array(totalCodeCount);
+          var index = 0;
+          for (var i = 0; i < maxDcCount; i += 1) {
+            for (var r = 0; r < rsBlocks.length; r += 1) {
+              if (i < dcdata[r].length) {
+                data[index] = dcdata[r][i];
+                index += 1;
+              }
+            }
+          }
+          for (var i = 0; i < maxEcCount; i += 1) {
+            for (var r = 0; r < rsBlocks.length; r += 1) {
+              if (i < ecdata[r].length) {
+                data[index] = ecdata[r][i];
+                index += 1;
+              }
+            }
+          }
+          return data;
+        };
+        var createData = function(typeNumber2, errorCorrectionLevel2, dataList) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, errorCorrectionLevel2);
+          var buffer = qrBitBuffer();
+          for (var i = 0; i < dataList.length; i += 1) {
+            var data = dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+            data.write(buffer);
+          }
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i += 1) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+          if (buffer.getLengthInBits() > totalDataCount * 8) {
+            throw "code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")";
+          }
+          if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+            buffer.put(0, 4);
+          }
+          while (buffer.getLengthInBits() % 8 != 0) {
+            buffer.putBit(false);
+          }
+          while (true) {
+            if (buffer.getLengthInBits() >= totalDataCount * 8) {
+              break;
+            }
+            buffer.put(PAD0, 8);
+            if (buffer.getLengthInBits() >= totalDataCount * 8) {
+              break;
+            }
+            buffer.put(PAD1, 8);
+          }
+          return createBytes(buffer, rsBlocks);
+        };
+        _this.addData = function(data, mode) {
+          mode = mode || "Byte";
+          var newData = null;
+          switch (mode) {
+            case "Numeric":
+              newData = qrNumber(data);
+              break;
+            case "Alphanumeric":
+              newData = qrAlphaNum(data);
+              break;
+            case "Byte":
+              newData = qr8BitByte(data);
+              break;
+            case "Kanji":
+              newData = qrKanji(data);
+              break;
+            default:
+              throw "mode:" + mode;
+          }
+          _dataList.push(newData);
+          _dataCache = null;
+        };
+        _this.isDark = function(row, col) {
+          if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+            throw row + "," + col;
+          }
+          return _modules[row][col];
+        };
+        _this.getModuleCount = function() {
+          return _moduleCount;
+        };
+        _this.make = function() {
+          if (_typeNumber < 1) {
+            var typeNumber2 = 1;
+            for (; typeNumber2 < 40; typeNumber2++) {
+              var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, _errorCorrectionLevel);
+              var buffer = qrBitBuffer();
+              for (var i = 0; i < _dataList.length; i++) {
+                var data = _dataList[i];
+                buffer.put(data.getMode(), 4);
+                buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+                data.write(buffer);
+              }
+              var totalDataCount = 0;
+              for (var i = 0; i < rsBlocks.length; i++) {
+                totalDataCount += rsBlocks[i].dataCount;
+              }
+              if (buffer.getLengthInBits() <= totalDataCount * 8) {
+                break;
+              }
+            }
+            _typeNumber = typeNumber2;
+          }
+          makeImpl(false, getBestMaskPattern());
+        };
+        _this.createTableTag = function(cellSize, margin) {
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          var qrHtml = "";
+          qrHtml += '<table style="';
+          qrHtml += " border-width: 0px; border-style: none;";
+          qrHtml += " border-collapse: collapse;";
+          qrHtml += " padding: 0px; margin: " + margin + "px;";
+          qrHtml += '">';
+          qrHtml += "<tbody>";
+          for (var r = 0; r < _this.getModuleCount(); r += 1) {
+            qrHtml += "<tr>";
+            for (var c = 0; c < _this.getModuleCount(); c += 1) {
+              qrHtml += '<td style="';
+              qrHtml += " border-width: 0px; border-style: none;";
+              qrHtml += " border-collapse: collapse;";
+              qrHtml += " padding: 0px; margin: 0px;";
+              qrHtml += " width: " + cellSize + "px;";
+              qrHtml += " height: " + cellSize + "px;";
+              qrHtml += " background-color: ";
+              qrHtml += _this.isDark(r, c) ? "#000000" : "#ffffff";
+              qrHtml += ";";
+              qrHtml += '"/>';
+            }
+            qrHtml += "</tr>";
+          }
+          qrHtml += "</tbody>";
+          qrHtml += "</table>";
+          return qrHtml;
+        };
+        _this.createSvgTag = function(cellSize, margin, alt, title) {
+          var opts = {};
+          if (typeof arguments[0] == "object") {
+            opts = arguments[0];
+            cellSize = opts.cellSize;
+            margin = opts.margin;
+            alt = opts.alt;
+            title = opts.title;
+          }
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          alt = typeof alt === "string" ? { text: alt } : alt || {};
+          alt.text = alt.text || null;
+          alt.id = alt.text ? alt.id || "qrcode-description" : null;
+          title = typeof title === "string" ? { text: title } : title || {};
+          title.text = title.text || null;
+          title.id = title.text ? title.id || "qrcode-title" : null;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var c, mc, r, mr, qrSvg = "", rect;
+          rect = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
+          qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+          qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : "";
+          qrSvg += ' viewBox="0 0 ' + size + " " + size + '" ';
+          qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+          qrSvg += title.text || alt.text ? ' role="img" aria-labelledby="' + escapeXml([title.id, alt.id].join(" ").trim()) + '"' : "";
+          qrSvg += ">";
+          qrSvg += title.text ? '<title id="' + escapeXml(title.id) + '">' + escapeXml(title.text) + "</title>" : "";
+          qrSvg += alt.text ? '<description id="' + escapeXml(alt.id) + '">' + escapeXml(alt.text) + "</description>" : "";
+          qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+          qrSvg += '<path d="';
+          for (r = 0; r < _this.getModuleCount(); r += 1) {
+            mr = r * cellSize + margin;
+            for (c = 0; c < _this.getModuleCount(); c += 1) {
+              if (_this.isDark(r, c)) {
+                mc = c * cellSize + margin;
+                qrSvg += "M" + mc + "," + mr + rect;
+              }
+            }
+          }
+          qrSvg += '" stroke="transparent" fill="black"/>';
+          qrSvg += "</svg>";
+          return qrSvg;
+        };
+        _this.createDataURL = function(cellSize, margin) {
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var min = margin;
+          var max = size - margin;
+          return createDataURL(size, size, function(x, y) {
+            if (min <= x && x < max && min <= y && y < max) {
+              var c = Math.floor((x - min) / cellSize);
+              var r = Math.floor((y - min) / cellSize);
+              return _this.isDark(r, c) ? 0 : 1;
+            } else {
+              return 1;
+            }
+          });
+        };
+        _this.createImgTag = function(cellSize, margin, alt) {
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var img = "";
+          img += "<img";
+          img += ' src="';
+          img += _this.createDataURL(cellSize, margin);
+          img += '"';
+          img += ' width="';
+          img += size;
+          img += '"';
+          img += ' height="';
+          img += size;
+          img += '"';
+          if (alt) {
+            img += ' alt="';
+            img += escapeXml(alt);
+            img += '"';
+          }
+          img += "/>";
+          return img;
+        };
+        var escapeXml = function(s) {
+          var escaped = "";
+          for (var i = 0; i < s.length; i += 1) {
+            var c = s.charAt(i);
+            switch (c) {
+              case "<":
+                escaped += "&lt;";
+                break;
+              case ">":
+                escaped += "&gt;";
+                break;
+              case "&":
+                escaped += "&amp;";
+                break;
+              case '"':
+                escaped += "&quot;";
+                break;
+              default:
+                escaped += c;
+                break;
+            }
+          }
+          return escaped;
+        };
+        var _createHalfASCII = function(margin) {
+          var cellSize = 1;
+          margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var min = margin;
+          var max = size - margin;
+          var y, x, r1, r2, p;
+          var blocks = {
+            "\u2588\u2588": "\u2588",
+            "\u2588 ": "\u2580",
+            " \u2588": "\u2584",
+            "  ": " "
+          };
+          var blocksLastLineNoMargin = {
+            "\u2588\u2588": "\u2580",
+            "\u2588 ": "\u2580",
+            " \u2588": " ",
+            "  ": " "
+          };
+          var ascii = "";
+          for (y = 0; y < size; y += 2) {
+            r1 = Math.floor((y - min) / cellSize);
+            r2 = Math.floor((y + 1 - min) / cellSize);
+            for (x = 0; x < size; x += 1) {
+              p = "\u2588";
+              if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+                p = " ";
+              }
+              if (min <= x && x < max && min <= y + 1 && y + 1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+                p += " ";
+              } else {
+                p += "\u2588";
+              }
+              ascii += margin < 1 && y + 1 >= max ? blocksLastLineNoMargin[p] : blocks[p];
+            }
+            ascii += "\n";
+          }
+          if (size % 2 && margin > 0) {
+            return ascii.substring(0, ascii.length - size - 1) + Array(size + 1).join("\u2580");
+          }
+          return ascii.substring(0, ascii.length - 1);
+        };
+        _this.createASCII = function(cellSize, margin) {
+          cellSize = cellSize || 1;
+          if (cellSize < 2) {
+            return _createHalfASCII(margin);
+          }
+          cellSize -= 1;
+          margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var min = margin;
+          var max = size - margin;
+          var y, x, r, p;
+          var white = Array(cellSize + 1).join("\u2588\u2588");
+          var black = Array(cellSize + 1).join("  ");
+          var ascii = "";
+          var line = "";
+          for (y = 0; y < size; y += 1) {
+            r = Math.floor((y - min) / cellSize);
+            line = "";
+            for (x = 0; x < size; x += 1) {
+              p = 1;
+              if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+                p = 0;
+              }
+              line += p ? white : black;
+            }
+            for (r = 0; r < cellSize; r += 1) {
+              ascii += line + "\n";
+            }
+          }
+          return ascii.substring(0, ascii.length - 1);
+        };
+        _this.renderTo2dContext = function(context, cellSize) {
+          cellSize = cellSize || 2;
+          var length = _this.getModuleCount();
+          for (var row = 0; row < length; row++) {
+            for (var col = 0; col < length; col++) {
+              context.fillStyle = _this.isDark(row, col) ? "black" : "white";
+              context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+            }
+          }
+        };
+        return _this;
+      };
+      qrcode3.stringToBytesFuncs = {
+        "default": function(s) {
+          var bytes = [];
+          for (var i = 0; i < s.length; i += 1) {
+            var c = s.charCodeAt(i);
+            bytes.push(c & 255);
+          }
+          return bytes;
+        }
+      };
+      qrcode3.stringToBytes = qrcode3.stringToBytesFuncs["default"];
+      qrcode3.createStringToBytes = function(unicodeData, numChars) {
+        var unicodeMap = function() {
+          var bin = base64DecodeInputStream(unicodeData);
+          var read = function() {
+            var b = bin.read();
+            if (b == -1) throw "eof";
+            return b;
+          };
+          var count = 0;
+          var unicodeMap2 = {};
+          while (true) {
+            var b0 = bin.read();
+            if (b0 == -1) break;
+            var b1 = read();
+            var b2 = read();
+            var b3 = read();
+            var k = String.fromCharCode(b0 << 8 | b1);
+            var v = b2 << 8 | b3;
+            unicodeMap2[k] = v;
+            count += 1;
+          }
+          if (count != numChars) {
+            throw count + " != " + numChars;
+          }
+          return unicodeMap2;
+        }();
+        var unknownChar = "?".charCodeAt(0);
+        return function(s) {
+          var bytes = [];
+          for (var i = 0; i < s.length; i += 1) {
+            var c = s.charCodeAt(i);
+            if (c < 128) {
+              bytes.push(c);
+            } else {
+              var b = unicodeMap[s.charAt(i)];
+              if (typeof b == "number") {
+                if ((b & 255) == b) {
+                  bytes.push(b);
+                } else {
+                  bytes.push(b >>> 8);
+                  bytes.push(b & 255);
+                }
+              } else {
+                bytes.push(unknownChar);
+              }
+            }
+          }
+          return bytes;
+        };
+      };
+      var QRMode = {
+        MODE_NUMBER: 1 << 0,
+        MODE_ALPHA_NUM: 1 << 1,
+        MODE_8BIT_BYTE: 1 << 2,
+        MODE_KANJI: 1 << 3
+      };
+      var QRErrorCorrectionLevel = {
+        L: 1,
+        M: 0,
+        Q: 3,
+        H: 2
+      };
+      var QRMaskPattern = {
+        PATTERN000: 0,
+        PATTERN001: 1,
+        PATTERN010: 2,
+        PATTERN011: 3,
+        PATTERN100: 4,
+        PATTERN101: 5,
+        PATTERN110: 6,
+        PATTERN111: 7
+      };
+      var QRUtil = function() {
+        var PATTERN_POSITION_TABLE = [
+          [],
+          [6, 18],
+          [6, 22],
+          [6, 26],
+          [6, 30],
+          [6, 34],
+          [6, 22, 38],
+          [6, 24, 42],
+          [6, 26, 46],
+          [6, 28, 50],
+          [6, 30, 54],
+          [6, 32, 58],
+          [6, 34, 62],
+          [6, 26, 46, 66],
+          [6, 26, 48, 70],
+          [6, 26, 50, 74],
+          [6, 30, 54, 78],
+          [6, 30, 56, 82],
+          [6, 30, 58, 86],
+          [6, 34, 62, 90],
+          [6, 28, 50, 72, 94],
+          [6, 26, 50, 74, 98],
+          [6, 30, 54, 78, 102],
+          [6, 28, 54, 80, 106],
+          [6, 32, 58, 84, 110],
+          [6, 30, 58, 86, 114],
+          [6, 34, 62, 90, 118],
+          [6, 26, 50, 74, 98, 122],
+          [6, 30, 54, 78, 102, 126],
+          [6, 26, 52, 78, 104, 130],
+          [6, 30, 56, 82, 108, 134],
+          [6, 34, 60, 86, 112, 138],
+          [6, 30, 58, 86, 114, 142],
+          [6, 34, 62, 90, 118, 146],
+          [6, 30, 54, 78, 102, 126, 150],
+          [6, 24, 50, 76, 102, 128, 154],
+          [6, 28, 54, 80, 106, 132, 158],
+          [6, 32, 58, 84, 110, 136, 162],
+          [6, 26, 54, 82, 110, 138, 166],
+          [6, 30, 58, 86, 114, 142, 170]
+        ];
+        var G15 = 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0;
+        var G18 = 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0;
+        var G15_MASK = 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1;
+        var _this = {};
+        var getBCHDigit = function(data) {
+          var digit = 0;
+          while (data != 0) {
+            digit += 1;
+            data >>>= 1;
+          }
+          return digit;
+        };
+        _this.getBCHTypeInfo = function(data) {
+          var d = data << 10;
+          while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+            d ^= G15 << getBCHDigit(d) - getBCHDigit(G15);
+          }
+          return (data << 10 | d) ^ G15_MASK;
+        };
+        _this.getBCHTypeNumber = function(data) {
+          var d = data << 12;
+          while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+            d ^= G18 << getBCHDigit(d) - getBCHDigit(G18);
+          }
+          return data << 12 | d;
+        };
+        _this.getPatternPosition = function(typeNumber) {
+          return PATTERN_POSITION_TABLE[typeNumber - 1];
+        };
+        _this.getMaskFunction = function(maskPattern) {
+          switch (maskPattern) {
+            case QRMaskPattern.PATTERN000:
+              return function(i, j) {
+                return (i + j) % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN001:
+              return function(i, j) {
+                return i % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN010:
+              return function(i, j) {
+                return j % 3 == 0;
+              };
+            case QRMaskPattern.PATTERN011:
+              return function(i, j) {
+                return (i + j) % 3 == 0;
+              };
+            case QRMaskPattern.PATTERN100:
+              return function(i, j) {
+                return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN101:
+              return function(i, j) {
+                return i * j % 2 + i * j % 3 == 0;
+              };
+            case QRMaskPattern.PATTERN110:
+              return function(i, j) {
+                return (i * j % 2 + i * j % 3) % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN111:
+              return function(i, j) {
+                return (i * j % 3 + (i + j) % 2) % 2 == 0;
+              };
+            default:
+              throw "bad maskPattern:" + maskPattern;
+          }
+        };
+        _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+          var a = qrPolynomial([1], 0);
+          for (var i = 0; i < errorCorrectLength; i += 1) {
+            a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0));
+          }
+          return a;
+        };
+        _this.getLengthInBits = function(mode, type) {
+          if (1 <= type && type < 10) {
+            switch (mode) {
+              case QRMode.MODE_NUMBER:
+                return 10;
+              case QRMode.MODE_ALPHA_NUM:
+                return 9;
+              case QRMode.MODE_8BIT_BYTE:
+                return 8;
+              case QRMode.MODE_KANJI:
+                return 8;
+              default:
+                throw "mode:" + mode;
+            }
+          } else if (type < 27) {
+            switch (mode) {
+              case QRMode.MODE_NUMBER:
+                return 12;
+              case QRMode.MODE_ALPHA_NUM:
+                return 11;
+              case QRMode.MODE_8BIT_BYTE:
+                return 16;
+              case QRMode.MODE_KANJI:
+                return 10;
+              default:
+                throw "mode:" + mode;
+            }
+          } else if (type < 41) {
+            switch (mode) {
+              case QRMode.MODE_NUMBER:
+                return 14;
+              case QRMode.MODE_ALPHA_NUM:
+                return 13;
+              case QRMode.MODE_8BIT_BYTE:
+                return 16;
+              case QRMode.MODE_KANJI:
+                return 12;
+              default:
+                throw "mode:" + mode;
+            }
+          } else {
+            throw "type:" + type;
+          }
+        };
+        _this.getLostPoint = function(qrcode4) {
+          var moduleCount = qrcode4.getModuleCount();
+          var lostPoint = 0;
+          for (var row = 0; row < moduleCount; row += 1) {
+            for (var col = 0; col < moduleCount; col += 1) {
+              var sameCount = 0;
+              var dark = qrcode4.isDark(row, col);
+              for (var r = -1; r <= 1; r += 1) {
+                if (row + r < 0 || moduleCount <= row + r) {
+                  continue;
+                }
+                for (var c = -1; c <= 1; c += 1) {
+                  if (col + c < 0 || moduleCount <= col + c) {
+                    continue;
+                  }
+                  if (r == 0 && c == 0) {
+                    continue;
+                  }
+                  if (dark == qrcode4.isDark(row + r, col + c)) {
+                    sameCount += 1;
+                  }
+                }
+              }
+              if (sameCount > 5) {
+                lostPoint += 3 + sameCount - 5;
+              }
+            }
+          }
+          ;
+          for (var row = 0; row < moduleCount - 1; row += 1) {
+            for (var col = 0; col < moduleCount - 1; col += 1) {
+              var count = 0;
+              if (qrcode4.isDark(row, col)) count += 1;
+              if (qrcode4.isDark(row + 1, col)) count += 1;
+              if (qrcode4.isDark(row, col + 1)) count += 1;
+              if (qrcode4.isDark(row + 1, col + 1)) count += 1;
+              if (count == 0 || count == 4) {
+                lostPoint += 3;
+              }
+            }
+          }
+          for (var row = 0; row < moduleCount; row += 1) {
+            for (var col = 0; col < moduleCount - 6; col += 1) {
+              if (qrcode4.isDark(row, col) && !qrcode4.isDark(row, col + 1) && qrcode4.isDark(row, col + 2) && qrcode4.isDark(row, col + 3) && qrcode4.isDark(row, col + 4) && !qrcode4.isDark(row, col + 5) && qrcode4.isDark(row, col + 6)) {
+                lostPoint += 40;
+              }
+            }
+          }
+          for (var col = 0; col < moduleCount; col += 1) {
+            for (var row = 0; row < moduleCount - 6; row += 1) {
+              if (qrcode4.isDark(row, col) && !qrcode4.isDark(row + 1, col) && qrcode4.isDark(row + 2, col) && qrcode4.isDark(row + 3, col) && qrcode4.isDark(row + 4, col) && !qrcode4.isDark(row + 5, col) && qrcode4.isDark(row + 6, col)) {
+                lostPoint += 40;
+              }
+            }
+          }
+          var darkCount = 0;
+          for (var col = 0; col < moduleCount; col += 1) {
+            for (var row = 0; row < moduleCount; row += 1) {
+              if (qrcode4.isDark(row, col)) {
+                darkCount += 1;
+              }
+            }
+          }
+          var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+          lostPoint += ratio * 10;
+          return lostPoint;
+        };
+        return _this;
+      }();
+      var QRMath = function() {
+        var EXP_TABLE = new Array(256);
+        var LOG_TABLE = new Array(256);
+        for (var i = 0; i < 8; i += 1) {
+          EXP_TABLE[i] = 1 << i;
+        }
+        for (var i = 8; i < 256; i += 1) {
+          EXP_TABLE[i] = EXP_TABLE[i - 4] ^ EXP_TABLE[i - 5] ^ EXP_TABLE[i - 6] ^ EXP_TABLE[i - 8];
+        }
+        for (var i = 0; i < 255; i += 1) {
+          LOG_TABLE[EXP_TABLE[i]] = i;
+        }
+        var _this = {};
+        _this.glog = function(n) {
+          if (n < 1) {
+            throw "glog(" + n + ")";
+          }
+          return LOG_TABLE[n];
+        };
+        _this.gexp = function(n) {
+          while (n < 0) {
+            n += 255;
+          }
+          while (n >= 256) {
+            n -= 255;
+          }
+          return EXP_TABLE[n];
+        };
+        return _this;
+      }();
+      function qrPolynomial(num, shift) {
+        if (typeof num.length == "undefined") {
+          throw num.length + "/" + shift;
+        }
+        var _num = function() {
+          var offset = 0;
+          while (offset < num.length && num[offset] == 0) {
+            offset += 1;
+          }
+          var _num2 = new Array(num.length - offset + shift);
+          for (var i = 0; i < num.length - offset; i += 1) {
+            _num2[i] = num[i + offset];
+          }
+          return _num2;
+        }();
+        var _this = {};
+        _this.getAt = function(index) {
+          return _num[index];
+        };
+        _this.getLength = function() {
+          return _num.length;
+        };
+        _this.multiply = function(e) {
+          var num2 = new Array(_this.getLength() + e.getLength() - 1);
+          for (var i = 0; i < _this.getLength(); i += 1) {
+            for (var j = 0; j < e.getLength(); j += 1) {
+              num2[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i)) + QRMath.glog(e.getAt(j)));
+            }
+          }
+          return qrPolynomial(num2, 0);
+        };
+        _this.mod = function(e) {
+          if (_this.getLength() - e.getLength() < 0) {
+            return _this;
+          }
+          var ratio = QRMath.glog(_this.getAt(0)) - QRMath.glog(e.getAt(0));
+          var num2 = new Array(_this.getLength());
+          for (var i = 0; i < _this.getLength(); i += 1) {
+            num2[i] = _this.getAt(i);
+          }
+          for (var i = 0; i < e.getLength(); i += 1) {
+            num2[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i)) + ratio);
+          }
+          return qrPolynomial(num2, 0).mod(e);
+        };
+        return _this;
+      }
+      ;
+      var QRRSBlock = function() {
+        var RS_BLOCK_TABLE = [
+          // L
+          // M
+          // Q
+          // H
+          // 1
+          [1, 26, 19],
+          [1, 26, 16],
+          [1, 26, 13],
+          [1, 26, 9],
+          // 2
+          [1, 44, 34],
+          [1, 44, 28],
+          [1, 44, 22],
+          [1, 44, 16],
+          // 3
+          [1, 70, 55],
+          [1, 70, 44],
+          [2, 35, 17],
+          [2, 35, 13],
+          // 4
+          [1, 100, 80],
+          [2, 50, 32],
+          [2, 50, 24],
+          [4, 25, 9],
+          // 5
+          [1, 134, 108],
+          [2, 67, 43],
+          [2, 33, 15, 2, 34, 16],
+          [2, 33, 11, 2, 34, 12],
+          // 6
+          [2, 86, 68],
+          [4, 43, 27],
+          [4, 43, 19],
+          [4, 43, 15],
+          // 7
+          [2, 98, 78],
+          [4, 49, 31],
+          [2, 32, 14, 4, 33, 15],
+          [4, 39, 13, 1, 40, 14],
+          // 8
+          [2, 121, 97],
+          [2, 60, 38, 2, 61, 39],
+          [4, 40, 18, 2, 41, 19],
+          [4, 40, 14, 2, 41, 15],
+          // 9
+          [2, 146, 116],
+          [3, 58, 36, 2, 59, 37],
+          [4, 36, 16, 4, 37, 17],
+          [4, 36, 12, 4, 37, 13],
+          // 10
+          [2, 86, 68, 2, 87, 69],
+          [4, 69, 43, 1, 70, 44],
+          [6, 43, 19, 2, 44, 20],
+          [6, 43, 15, 2, 44, 16],
+          // 11
+          [4, 101, 81],
+          [1, 80, 50, 4, 81, 51],
+          [4, 50, 22, 4, 51, 23],
+          [3, 36, 12, 8, 37, 13],
+          // 12
+          [2, 116, 92, 2, 117, 93],
+          [6, 58, 36, 2, 59, 37],
+          [4, 46, 20, 6, 47, 21],
+          [7, 42, 14, 4, 43, 15],
+          // 13
+          [4, 133, 107],
+          [8, 59, 37, 1, 60, 38],
+          [8, 44, 20, 4, 45, 21],
+          [12, 33, 11, 4, 34, 12],
+          // 14
+          [3, 145, 115, 1, 146, 116],
+          [4, 64, 40, 5, 65, 41],
+          [11, 36, 16, 5, 37, 17],
+          [11, 36, 12, 5, 37, 13],
+          // 15
+          [5, 109, 87, 1, 110, 88],
+          [5, 65, 41, 5, 66, 42],
+          [5, 54, 24, 7, 55, 25],
+          [11, 36, 12, 7, 37, 13],
+          // 16
+          [5, 122, 98, 1, 123, 99],
+          [7, 73, 45, 3, 74, 46],
+          [15, 43, 19, 2, 44, 20],
+          [3, 45, 15, 13, 46, 16],
+          // 17
+          [1, 135, 107, 5, 136, 108],
+          [10, 74, 46, 1, 75, 47],
+          [1, 50, 22, 15, 51, 23],
+          [2, 42, 14, 17, 43, 15],
+          // 18
+          [5, 150, 120, 1, 151, 121],
+          [9, 69, 43, 4, 70, 44],
+          [17, 50, 22, 1, 51, 23],
+          [2, 42, 14, 19, 43, 15],
+          // 19
+          [3, 141, 113, 4, 142, 114],
+          [3, 70, 44, 11, 71, 45],
+          [17, 47, 21, 4, 48, 22],
+          [9, 39, 13, 16, 40, 14],
+          // 20
+          [3, 135, 107, 5, 136, 108],
+          [3, 67, 41, 13, 68, 42],
+          [15, 54, 24, 5, 55, 25],
+          [15, 43, 15, 10, 44, 16],
+          // 21
+          [4, 144, 116, 4, 145, 117],
+          [17, 68, 42],
+          [17, 50, 22, 6, 51, 23],
+          [19, 46, 16, 6, 47, 17],
+          // 22
+          [2, 139, 111, 7, 140, 112],
+          [17, 74, 46],
+          [7, 54, 24, 16, 55, 25],
+          [34, 37, 13],
+          // 23
+          [4, 151, 121, 5, 152, 122],
+          [4, 75, 47, 14, 76, 48],
+          [11, 54, 24, 14, 55, 25],
+          [16, 45, 15, 14, 46, 16],
+          // 24
+          [6, 147, 117, 4, 148, 118],
+          [6, 73, 45, 14, 74, 46],
+          [11, 54, 24, 16, 55, 25],
+          [30, 46, 16, 2, 47, 17],
+          // 25
+          [8, 132, 106, 4, 133, 107],
+          [8, 75, 47, 13, 76, 48],
+          [7, 54, 24, 22, 55, 25],
+          [22, 45, 15, 13, 46, 16],
+          // 26
+          [10, 142, 114, 2, 143, 115],
+          [19, 74, 46, 4, 75, 47],
+          [28, 50, 22, 6, 51, 23],
+          [33, 46, 16, 4, 47, 17],
+          // 27
+          [8, 152, 122, 4, 153, 123],
+          [22, 73, 45, 3, 74, 46],
+          [8, 53, 23, 26, 54, 24],
+          [12, 45, 15, 28, 46, 16],
+          // 28
+          [3, 147, 117, 10, 148, 118],
+          [3, 73, 45, 23, 74, 46],
+          [4, 54, 24, 31, 55, 25],
+          [11, 45, 15, 31, 46, 16],
+          // 29
+          [7, 146, 116, 7, 147, 117],
+          [21, 73, 45, 7, 74, 46],
+          [1, 53, 23, 37, 54, 24],
+          [19, 45, 15, 26, 46, 16],
+          // 30
+          [5, 145, 115, 10, 146, 116],
+          [19, 75, 47, 10, 76, 48],
+          [15, 54, 24, 25, 55, 25],
+          [23, 45, 15, 25, 46, 16],
+          // 31
+          [13, 145, 115, 3, 146, 116],
+          [2, 74, 46, 29, 75, 47],
+          [42, 54, 24, 1, 55, 25],
+          [23, 45, 15, 28, 46, 16],
+          // 32
+          [17, 145, 115],
+          [10, 74, 46, 23, 75, 47],
+          [10, 54, 24, 35, 55, 25],
+          [19, 45, 15, 35, 46, 16],
+          // 33
+          [17, 145, 115, 1, 146, 116],
+          [14, 74, 46, 21, 75, 47],
+          [29, 54, 24, 19, 55, 25],
+          [11, 45, 15, 46, 46, 16],
+          // 34
+          [13, 145, 115, 6, 146, 116],
+          [14, 74, 46, 23, 75, 47],
+          [44, 54, 24, 7, 55, 25],
+          [59, 46, 16, 1, 47, 17],
+          // 35
+          [12, 151, 121, 7, 152, 122],
+          [12, 75, 47, 26, 76, 48],
+          [39, 54, 24, 14, 55, 25],
+          [22, 45, 15, 41, 46, 16],
+          // 36
+          [6, 151, 121, 14, 152, 122],
+          [6, 75, 47, 34, 76, 48],
+          [46, 54, 24, 10, 55, 25],
+          [2, 45, 15, 64, 46, 16],
+          // 37
+          [17, 152, 122, 4, 153, 123],
+          [29, 74, 46, 14, 75, 47],
+          [49, 54, 24, 10, 55, 25],
+          [24, 45, 15, 46, 46, 16],
+          // 38
+          [4, 152, 122, 18, 153, 123],
+          [13, 74, 46, 32, 75, 47],
+          [48, 54, 24, 14, 55, 25],
+          [42, 45, 15, 32, 46, 16],
+          // 39
+          [20, 147, 117, 4, 148, 118],
+          [40, 75, 47, 7, 76, 48],
+          [43, 54, 24, 22, 55, 25],
+          [10, 45, 15, 67, 46, 16],
+          // 40
+          [19, 148, 118, 6, 149, 119],
+          [18, 75, 47, 31, 76, 48],
+          [34, 54, 24, 34, 55, 25],
+          [20, 45, 15, 61, 46, 16]
+        ];
+        var qrRSBlock = function(totalCount, dataCount) {
+          var _this2 = {};
+          _this2.totalCount = totalCount;
+          _this2.dataCount = dataCount;
+          return _this2;
+        };
+        var _this = {};
+        var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+          switch (errorCorrectionLevel) {
+            case QRErrorCorrectionLevel.L:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+            case QRErrorCorrectionLevel.M:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+            case QRErrorCorrectionLevel.Q:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+            case QRErrorCorrectionLevel.H:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+            default:
+              return void 0;
+          }
+        };
+        _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+          var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+          if (typeof rsBlock == "undefined") {
+            throw "bad rs block @ typeNumber:" + typeNumber + "/errorCorrectionLevel:" + errorCorrectionLevel;
+          }
+          var length = rsBlock.length / 3;
+          var list = [];
+          for (var i = 0; i < length; i += 1) {
+            var count = rsBlock[i * 3 + 0];
+            var totalCount = rsBlock[i * 3 + 1];
+            var dataCount = rsBlock[i * 3 + 2];
+            for (var j = 0; j < count; j += 1) {
+              list.push(qrRSBlock(totalCount, dataCount));
+            }
+          }
+          return list;
+        };
+        return _this;
+      }();
+      var qrBitBuffer = function() {
+        var _buffer = [];
+        var _length = 0;
+        var _this = {};
+        _this.getBuffer = function() {
+          return _buffer;
+        };
+        _this.getAt = function(index) {
+          var bufIndex = Math.floor(index / 8);
+          return (_buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
+        };
+        _this.put = function(num, length) {
+          for (var i = 0; i < length; i += 1) {
+            _this.putBit((num >>> length - i - 1 & 1) == 1);
+          }
+        };
+        _this.getLengthInBits = function() {
+          return _length;
+        };
+        _this.putBit = function(bit) {
+          var bufIndex = Math.floor(_length / 8);
+          if (_buffer.length <= bufIndex) {
+            _buffer.push(0);
+          }
+          if (bit) {
+            _buffer[bufIndex] |= 128 >>> _length % 8;
+          }
+          _length += 1;
+        };
+        return _this;
+      };
+      var qrNumber = function(data) {
+        var _mode = QRMode.MODE_NUMBER;
+        var _data = data;
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return _data.length;
+        };
+        _this.write = function(buffer) {
+          var data2 = _data;
+          var i = 0;
+          while (i + 2 < data2.length) {
+            buffer.put(strToNum(data2.substring(i, i + 3)), 10);
+            i += 3;
+          }
+          if (i < data2.length) {
+            if (data2.length - i == 1) {
+              buffer.put(strToNum(data2.substring(i, i + 1)), 4);
+            } else if (data2.length - i == 2) {
+              buffer.put(strToNum(data2.substring(i, i + 2)), 7);
+            }
+          }
+        };
+        var strToNum = function(s) {
+          var num = 0;
+          for (var i = 0; i < s.length; i += 1) {
+            num = num * 10 + chatToNum(s.charAt(i));
+          }
+          return num;
+        };
+        var chatToNum = function(c) {
+          if ("0" <= c && c <= "9") {
+            return c.charCodeAt(0) - "0".charCodeAt(0);
+          }
+          throw "illegal char :" + c;
+        };
+        return _this;
+      };
+      var qrAlphaNum = function(data) {
+        var _mode = QRMode.MODE_ALPHA_NUM;
+        var _data = data;
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return _data.length;
+        };
+        _this.write = function(buffer) {
+          var s = _data;
+          var i = 0;
+          while (i + 1 < s.length) {
+            buffer.put(
+              getCode(s.charAt(i)) * 45 + getCode(s.charAt(i + 1)),
+              11
+            );
+            i += 2;
+          }
+          if (i < s.length) {
+            buffer.put(getCode(s.charAt(i)), 6);
+          }
+        };
+        var getCode = function(c) {
+          if ("0" <= c && c <= "9") {
+            return c.charCodeAt(0) - "0".charCodeAt(0);
+          } else if ("A" <= c && c <= "Z") {
+            return c.charCodeAt(0) - "A".charCodeAt(0) + 10;
+          } else {
+            switch (c) {
+              case " ":
+                return 36;
+              case "$":
+                return 37;
+              case "%":
+                return 38;
+              case "*":
+                return 39;
+              case "+":
+                return 40;
+              case "-":
+                return 41;
+              case ".":
+                return 42;
+              case "/":
+                return 43;
+              case ":":
+                return 44;
+              default:
+                throw "illegal char :" + c;
+            }
+          }
+        };
+        return _this;
+      };
+      var qr8BitByte = function(data) {
+        var _mode = QRMode.MODE_8BIT_BYTE;
+        var _data = data;
+        var _bytes = qrcode3.stringToBytes(data);
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return _bytes.length;
+        };
+        _this.write = function(buffer) {
+          for (var i = 0; i < _bytes.length; i += 1) {
+            buffer.put(_bytes[i], 8);
+          }
+        };
+        return _this;
+      };
+      var qrKanji = function(data) {
+        var _mode = QRMode.MODE_KANJI;
+        var _data = data;
+        var stringToBytes = qrcode3.stringToBytesFuncs["SJIS"];
+        if (!stringToBytes) {
+          throw "sjis not supported.";
+        }
+        !function(c, code) {
+          var test = stringToBytes(c);
+          if (test.length != 2 || (test[0] << 8 | test[1]) != code) {
+            throw "sjis not supported.";
+          }
+        }("\u53CB", 38726);
+        var _bytes = stringToBytes(data);
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return ~~(_bytes.length / 2);
+        };
+        _this.write = function(buffer) {
+          var data2 = _bytes;
+          var i = 0;
+          while (i + 1 < data2.length) {
+            var c = (255 & data2[i]) << 8 | 255 & data2[i + 1];
+            if (33088 <= c && c <= 40956) {
+              c -= 33088;
+            } else if (57408 <= c && c <= 60351) {
+              c -= 49472;
+            } else {
+              throw "illegal char at " + (i + 1) + "/" + c;
+            }
+            c = (c >>> 8 & 255) * 192 + (c & 255);
+            buffer.put(c, 13);
+            i += 2;
+          }
+          if (i < data2.length) {
+            throw "illegal char at " + (i + 1);
+          }
+        };
+        return _this;
+      };
+      var byteArrayOutputStream = function() {
+        var _bytes = [];
+        var _this = {};
+        _this.writeByte = function(b) {
+          _bytes.push(b & 255);
+        };
+        _this.writeShort = function(i) {
+          _this.writeByte(i);
+          _this.writeByte(i >>> 8);
+        };
+        _this.writeBytes = function(b, off, len) {
+          off = off || 0;
+          len = len || b.length;
+          for (var i = 0; i < len; i += 1) {
+            _this.writeByte(b[i + off]);
+          }
+        };
+        _this.writeString = function(s) {
+          for (var i = 0; i < s.length; i += 1) {
+            _this.writeByte(s.charCodeAt(i));
+          }
+        };
+        _this.toByteArray = function() {
+          return _bytes;
+        };
+        _this.toString = function() {
+          var s = "";
+          s += "[";
+          for (var i = 0; i < _bytes.length; i += 1) {
+            if (i > 0) {
+              s += ",";
+            }
+            s += _bytes[i];
+          }
+          s += "]";
+          return s;
+        };
+        return _this;
+      };
+      var base64EncodeOutputStream = function() {
+        var _buffer = 0;
+        var _buflen = 0;
+        var _length = 0;
+        var _base64 = "";
+        var _this = {};
+        var writeEncoded = function(b) {
+          _base64 += String.fromCharCode(encode(b & 63));
+        };
+        var encode = function(n) {
+          if (n < 0) {
+          } else if (n < 26) {
+            return 65 + n;
+          } else if (n < 52) {
+            return 97 + (n - 26);
+          } else if (n < 62) {
+            return 48 + (n - 52);
+          } else if (n == 62) {
+            return 43;
+          } else if (n == 63) {
+            return 47;
+          }
+          throw "n:" + n;
+        };
+        _this.writeByte = function(n) {
+          _buffer = _buffer << 8 | n & 255;
+          _buflen += 8;
+          _length += 1;
+          while (_buflen >= 6) {
+            writeEncoded(_buffer >>> _buflen - 6);
+            _buflen -= 6;
+          }
+        };
+        _this.flush = function() {
+          if (_buflen > 0) {
+            writeEncoded(_buffer << 6 - _buflen);
+            _buffer = 0;
+            _buflen = 0;
+          }
+          if (_length % 3 != 0) {
+            var padlen = 3 - _length % 3;
+            for (var i = 0; i < padlen; i += 1) {
+              _base64 += "=";
+            }
+          }
+        };
+        _this.toString = function() {
+          return _base64;
+        };
+        return _this;
+      };
+      var base64DecodeInputStream = function(str) {
+        var _str = str;
+        var _pos = 0;
+        var _buffer = 0;
+        var _buflen = 0;
+        var _this = {};
+        _this.read = function() {
+          while (_buflen < 8) {
+            if (_pos >= _str.length) {
+              if (_buflen == 0) {
+                return -1;
+              }
+              throw "unexpected end of file./" + _buflen;
+            }
+            var c = _str.charAt(_pos);
+            _pos += 1;
+            if (c == "=") {
+              _buflen = 0;
+              return -1;
+            } else if (c.match(/^\s$/)) {
+              continue;
+            }
+            _buffer = _buffer << 6 | decode(c.charCodeAt(0));
+            _buflen += 6;
+          }
+          var n = _buffer >>> _buflen - 8 & 255;
+          _buflen -= 8;
+          return n;
+        };
+        var decode = function(c) {
+          if (65 <= c && c <= 90) {
+            return c - 65;
+          } else if (97 <= c && c <= 122) {
+            return c - 97 + 26;
+          } else if (48 <= c && c <= 57) {
+            return c - 48 + 52;
+          } else if (c == 43) {
+            return 62;
+          } else if (c == 47) {
+            return 63;
+          } else {
+            throw "c:" + c;
+          }
+        };
+        return _this;
+      };
+      var gifImage = function(width, height) {
+        var _width = width;
+        var _height = height;
+        var _data = new Array(width * height);
+        var _this = {};
+        _this.setPixel = function(x, y, pixel) {
+          _data[y * _width + x] = pixel;
+        };
+        _this.write = function(out) {
+          out.writeString("GIF87a");
+          out.writeShort(_width);
+          out.writeShort(_height);
+          out.writeByte(128);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(255);
+          out.writeByte(255);
+          out.writeByte(255);
+          out.writeString(",");
+          out.writeShort(0);
+          out.writeShort(0);
+          out.writeShort(_width);
+          out.writeShort(_height);
+          out.writeByte(0);
+          var lzwMinCodeSize = 2;
+          var raster = getLZWRaster(lzwMinCodeSize);
+          out.writeByte(lzwMinCodeSize);
+          var offset = 0;
+          while (raster.length - offset > 255) {
+            out.writeByte(255);
+            out.writeBytes(raster, offset, 255);
+            offset += 255;
+          }
+          out.writeByte(raster.length - offset);
+          out.writeBytes(raster, offset, raster.length - offset);
+          out.writeByte(0);
+          out.writeString(";");
+        };
+        var bitOutputStream = function(out) {
+          var _out = out;
+          var _bitLength = 0;
+          var _bitBuffer = 0;
+          var _this2 = {};
+          _this2.write = function(data, length) {
+            if (data >>> length != 0) {
+              throw "length over";
+            }
+            while (_bitLength + length >= 8) {
+              _out.writeByte(255 & (data << _bitLength | _bitBuffer));
+              length -= 8 - _bitLength;
+              data >>>= 8 - _bitLength;
+              _bitBuffer = 0;
+              _bitLength = 0;
+            }
+            _bitBuffer = data << _bitLength | _bitBuffer;
+            _bitLength = _bitLength + length;
+          };
+          _this2.flush = function() {
+            if (_bitLength > 0) {
+              _out.writeByte(_bitBuffer);
+            }
+          };
+          return _this2;
+        };
+        var getLZWRaster = function(lzwMinCodeSize) {
+          var clearCode = 1 << lzwMinCodeSize;
+          var endCode = (1 << lzwMinCodeSize) + 1;
+          var bitLength = lzwMinCodeSize + 1;
+          var table = lzwTable();
+          for (var i = 0; i < clearCode; i += 1) {
+            table.add(String.fromCharCode(i));
+          }
+          table.add(String.fromCharCode(clearCode));
+          table.add(String.fromCharCode(endCode));
+          var byteOut = byteArrayOutputStream();
+          var bitOut = bitOutputStream(byteOut);
+          bitOut.write(clearCode, bitLength);
+          var dataIndex = 0;
+          var s = String.fromCharCode(_data[dataIndex]);
+          dataIndex += 1;
+          while (dataIndex < _data.length) {
+            var c = String.fromCharCode(_data[dataIndex]);
+            dataIndex += 1;
+            if (table.contains(s + c)) {
+              s = s + c;
+            } else {
+              bitOut.write(table.indexOf(s), bitLength);
+              if (table.size() < 4095) {
+                if (table.size() == 1 << bitLength) {
+                  bitLength += 1;
+                }
+                table.add(s + c);
+              }
+              s = c;
+            }
+          }
+          bitOut.write(table.indexOf(s), bitLength);
+          bitOut.write(endCode, bitLength);
+          bitOut.flush();
+          return byteOut.toByteArray();
+        };
+        var lzwTable = function() {
+          var _map = {};
+          var _size = 0;
+          var _this2 = {};
+          _this2.add = function(key) {
+            if (_this2.contains(key)) {
+              throw "dup key:" + key;
+            }
+            _map[key] = _size;
+            _size += 1;
+          };
+          _this2.size = function() {
+            return _size;
+          };
+          _this2.indexOf = function(key) {
+            return _map[key];
+          };
+          _this2.contains = function(key) {
+            return typeof _map[key] != "undefined";
+          };
+          return _this2;
+        };
+        return _this;
+      };
+      var createDataURL = function(width, height, getPixel) {
+        var gif = gifImage(width, height);
+        for (var y = 0; y < height; y += 1) {
+          for (var x = 0; x < width; x += 1) {
+            gif.setPixel(x, y, getPixel(x, y));
+          }
+        }
+        var b = byteArrayOutputStream();
+        gif.write(b);
+        var base64 = base64EncodeOutputStream();
+        var bytes = b.toByteArray();
+        for (var i = 0; i < bytes.length; i += 1) {
+          base64.writeByte(bytes[i]);
+        }
+        base64.flush();
+        return "data:image/gif;base64," + base64;
+      };
+      return qrcode3;
+    }();
+    !function() {
+      qrcode2.stringToBytesFuncs["UTF-8"] = function(s) {
+        function toUTF8Array(str) {
+          var utf8 = [];
+          for (var i = 0; i < str.length; i++) {
+            var charcode = str.charCodeAt(i);
+            if (charcode < 128) utf8.push(charcode);
+            else if (charcode < 2048) {
+              utf8.push(
+                192 | charcode >> 6,
+                128 | charcode & 63
+              );
+            } else if (charcode < 55296 || charcode >= 57344) {
+              utf8.push(
+                224 | charcode >> 12,
+                128 | charcode >> 6 & 63,
+                128 | charcode & 63
+              );
+            } else {
+              i++;
+              charcode = 65536 + ((charcode & 1023) << 10 | str.charCodeAt(i) & 1023);
+              utf8.push(
+                240 | charcode >> 18,
+                128 | charcode >> 12 & 63,
+                128 | charcode >> 6 & 63,
+                128 | charcode & 63
+              );
+            }
+          }
+          return utf8;
+        }
+        return toUTF8Array(s);
+      };
+    }();
+    (function(factory) {
+      if (typeof define === "function" && define.amd) {
+        define([], factory);
+      } else if (typeof exports === "object") {
+        module.exports = factory();
+      }
+    })(function() {
+      return qrcode2;
+    });
+  }
+});
+
+// src/gpx.js
+var R_TERRA = 63710088e-1;
+var rad = (g) => g * Math.PI / 180;
+function distanza(a, b) {
+  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R_TERRA * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+function leggiGPX(testo) {
+  const doc = new DOMParser().parseFromString(testo, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) throw new Error("Il file non \xE8 un GPX leggibile.");
+  const tag = (el, nome2) => {
+    const x = el.getElementsByTagNameNS("*", nome2)[0];
+    return x ? x.textContent.trim() : null;
+  };
+  let nodi = [...doc.getElementsByTagNameNS("*", "trkpt")];
+  if (!nodi.length) nodi = [...doc.getElementsByTagNameNS("*", "rtept")];
+  if (nodi.length < 2) throw new Error("Nel file non ci sono punti di traccia.");
+  const punti = [];
+  for (const n of nodi) {
+    const lat = parseFloat(n.getAttribute("lat")), lon = parseFloat(n.getAttribute("lon"));
+    if (!isFinite(lat) || !isFinite(lon)) continue;
+    const e = tag(n, "ele"), t = tag(n, "time");
+    punti.push({ lat, lon, ele: e !== null && isFinite(parseFloat(e)) ? parseFloat(e) : null, t: t ? Date.parse(t) : null });
+  }
+  let d = 0;
+  punti.forEach((p, i) => {
+    if (i) d += distanza(punti[i - 1], p);
+    p.d = d;
+  });
+  const trk = doc.getElementsByTagNameNS("*", "trk")[0];
+  const meta = doc.getElementsByTagNameNS("*", "metadata")[0];
+  const nome = trk && tag(trk, "name") || meta && tag(meta, "name") || "";
+  const wpt = [...doc.getElementsByTagNameNS("*", "wpt")].map((w) => ({
+    lat: parseFloat(w.getAttribute("lat")),
+    lon: parseFloat(w.getAttribute("lon")),
+    nome: tag(w, "name") || "",
+    t: tag(w, "time") ? Date.parse(tag(w, "time")) : null
+  }));
+  const conOra = punti.filter((p) => p.t !== null && isFinite(p.t)).length;
+  return { nome, punti, wpt, conOra };
+}
+function quoteLisce(punti, raggio = 25) {
+  const n = punti.length, out = new Array(n);
+  let a = 0, b = 0, s = 0, k = 0;
+  for (let i = 0; i < n; i++) {
+    while (b < n && punti[b].d <= punti[i].d + raggio) {
+      if (punti[b].ele !== null) {
+        s += punti[b].ele;
+        k++;
+      }
+      b++;
+    }
+    while (punti[a].d < punti[i].d - raggio) {
+      if (punti[a].ele !== null) {
+        s -= punti[a].ele;
+        k--;
+      }
+      a++;
+    }
+    out[i] = k ? s / k : null;
+  }
+  return out;
+}
+function calcolaNumeri(punti, soglia = 4) {
+  const es = quoteLisce(punti);
+  let su = 0, giu = 0, rif = null;
+  for (const z of es) {
+    if (z === null) continue;
+    if (rif === null) {
+      rif = z;
+      continue;
+    }
+    if (z - rif >= soglia) {
+      su += z - rif;
+      rif = z;
+    } else if (rif - z >= soglia) {
+      giu += rif - z;
+      rif = z;
+    }
+  }
+  const quote = es.filter((z) => z !== null);
+  const conOra = punti[0].t !== null && punti[punti.length - 1].t !== null;
+  let inMoto = 0, salitaT = 0, salitaM = 0;
+  if (conOra) {
+    let a = 0, b = 0;
+    for (let i = 1; i < punti.length; i++) {
+      const dt = (punti[i].t - punti[i - 1].t) / 1e3;
+      if (!(dt > 0) || dt > 600) continue;
+      if (dt > 90 && (punti[i].d - punti[i - 1].d) / dt < 0.15) continue;
+      while (punti[a].t < punti[i].t - 3e4) a++;
+      while (b < punti.length - 1 && punti[b + 1].t <= punti[i].t + 3e4) b++;
+      const ia = Math.min(a, i - 1), ib = Math.max(b, i), A = punti[ia], B = punti[ib];
+      const T = (B.t - A.t) / 1e3;
+      const oriz = distanza(A, B), vert = Math.abs((es[ib] ?? 0) - (es[ia] ?? 0));
+      if (oriz / T < 0.1 && vert / T < 0.04) continue;
+      inMoto += dt;
+      const dd = punti[i].d - punti[i - 1].d, dz = (es[i] ?? 0) - (es[i - 1] ?? 0);
+      if (dd > 0 && dz / dd > 0.05) {
+        salitaT += dt;
+        salitaM += dz;
+      }
+    }
+  }
+  return {
+    km: punti[punti.length - 1].d / 1e3,
+    su,
+    giu,
+    max: quote.length ? Math.max(...quote) : null,
+    min: quote.length ? Math.min(...quote) : null,
+    inizio: conOra ? punti[0].t : null,
+    fine: conOra ? punti[punti.length - 1].t : null,
+    totale: conOra ? (punti[punti.length - 1].t - punti[0].t) / 1e3 : null,
+    inMoto: conOra ? inMoto : null,
+    ritmoSalita: salitaT > 600 ? salitaM / (salitaT / 3600) : null,
+    quoteLisce: es
+  };
+}
+function puntoAllOra(punti, t) {
+  if (t === null || punti[0].t === null) return null;
+  const n = punti.length;
+  if (t < punti[0].t || t > punti[n - 1].t) return null;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) {
+    const m = lo + hi >> 1;
+    if (punti[m].t <= t) lo = m;
+    else hi = m;
+  }
+  const a = punti[lo], b = punti[hi], f = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
+  return {
+    i: lo,
+    f,
+    lat: a.lat + (b.lat - a.lat) * f,
+    lon: a.lon + (b.lon - a.lon) * f,
+    d: a.d + (b.d - a.d) * f,
+    ele: a.ele !== null && b.ele !== null ? a.ele + (b.ele - a.ele) * f : a.ele
+  };
+}
+function puntoAllaDistanza(punti, d) {
+  const n = punti.length;
+  d = Math.max(0, Math.min(d, punti[n - 1].d));
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) {
+    const m = lo + hi >> 1;
+    if (punti[m].d <= d) lo = m;
+    else hi = m;
+  }
+  const a = punti[lo], b = punti[hi], f = b.d > a.d ? (d - a.d) / (b.d - a.d) : 0;
+  return {
+    i: lo,
+    f,
+    lat: a.lat + (b.lat - a.lat) * f,
+    lon: a.lon + (b.lon - a.lon) * f,
+    d,
+    t: a.t !== null && b.t !== null ? a.t + (b.t - a.t) * f : null,
+    ele: a.ele !== null && b.ele !== null ? a.ele + (b.ele - a.ele) * f : a.ele
+  };
+}
+function puntoPiuVicino(punti, lat, lon) {
+  let best = -1, bd = Infinity;
+  for (let i = 0; i < punti.length; i++) {
+    const dd = distanza(punti[i], { lat, lon });
+    if (dd < bd) {
+      bd = dd;
+      best = i;
+    }
+  }
+  return { i: best, metri: bd };
+}
+
+// src/foto.js
+import exifr from "exifr";
+var nuovoId = () => "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function oraScatto(s, offset) {
+  const m = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(s || "");
+  if (!m) return null;
+  const [_, Y, M, D, h, mi, se] = m.map(Number);
+  if (offset && /^[+-]\d{2}:\d{2}$/.test(offset)) {
+    const seg = offset[0] === "-" ? -1 : 1, oh = +offset.slice(1, 3), om = +offset.slice(4, 6);
+    return Date.UTC(Y, M - 1, D, h, mi, se) - seg * (oh * 60 + om) * 6e4;
+  }
+  return new Date(Y, M - 1, D, h, mi, se).getTime();
+}
+async function riduci(file, lato) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, lato / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * s);
+  c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const w = bmp.width, h = bmp.height;
+  bmp.close();
+  const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.86));
+  return { blob, url: URL.createObjectURL(blob), w, h };
+}
+async function leggiFoto(file) {
+  let t = null, lat = null, lon = null, fuso = null;
+  try {
+    const x = await exifr.parse(file, { pick: ["DateTimeOriginal", "CreateDate", "OffsetTimeOriginal", "OffsetTime"], reviveValues: false });
+    if (x) {
+      fuso = x.OffsetTimeOriginal || x.OffsetTime || null;
+      t = oraScatto(x.DateTimeOriginal || x.CreateDate, fuso);
+    }
+  } catch (e) {
+  }
+  try {
+    const g = await exifr.gps(file);
+    if (g && isFinite(g.latitude)) {
+      lat = g.latitude;
+      lon = g.longitude;
+    }
+  } catch (e) {
+  }
+  const grande = await riduci(file, 2048);
+  const piccola = await riduci(file, 480);
+  return {
+    id: nuovoId(),
+    nome: file.name,
+    t,
+    fuso,
+    latFoto: lat,
+    lonFoto: lon,
+    url: grande.url,
+    blob: grande.blob,
+    thumb: piccola.url,
+    blobMini: piccola.blob,
+    w: grande.w,
+    h: grande.h,
+    chi: "te",
+    didascalia: "",
+    pos: null,
+    come: null
+  };
+}
+function collocaFoto(foto, punti, toll = 10 * 6e4) {
+  const t0 = punti[0].t, t1 = punti[punti.length - 1].t;
+  for (const f of foto) {
+    if (f.come === "a mano" && f.pos) continue;
+    f.pos = null;
+    f.come = null;
+    if (f.t !== null && t0 !== null) {
+      const t = Math.max(t0, Math.min(t1, f.t));
+      if (f.t >= t0 - toll && f.t <= t1 + toll) {
+        f.pos = puntoAllOra(punti, t);
+        f.come = "ora";
+        continue;
+      }
+    }
+    if (f.latFoto !== null) {
+      const v = puntoPiuVicino(punti, f.latFoto, f.lonFoto);
+      if (v.metri < 300) {
+        f.pos = puntoAllaDistanza(punti, punti[v.i].d);
+        f.come = "gps";
+        continue;
+      }
+    }
+  }
+  return foto;
+}
+function collocaAMano(f, punti, d) {
+  f.pos = puntoAllaDistanza(punti, d);
+  f.come = "a mano";
+}
+function ordina(foto) {
+  const sulla = foto.filter((f) => f.pos).sort((a, b) => a.pos.d - b.pos.d);
+  sulla.forEach((f, i) => f.n = i + 1);
+  foto.filter((f) => !f.pos).forEach((f) => f.n = null);
+  return sulla;
+}
+
+// src/meteo.js
+var CODICI = [
+  [[0], "sereno"],
+  [[1], "quasi sereno"],
+  [[2], "poco nuvoloso"],
+  [[3], "coperto"],
+  [[45, 48], "nebbia"],
+  [[51, 53, 55, 56, 57], "pioviggine"],
+  [[61, 63, 65, 66, 67], "pioggia"],
+  [[71, 73, 75, 77], "neve"],
+  [[80, 81, 82], "rovesci"],
+  [[85, 86], "rovesci di neve"],
+  [[95, 96, 99], "temporale"]
+];
+var descr = (c) => (CODICI.find(([l]) => l.includes(c)) || [0, "\u2014"])[1];
+var DIR = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"];
+var giorno = (t) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+async function meteoDellaGita(lat, lon, t0, t1) {
+  if (!t0) return null;
+  const g = giorno(t0);
+  const vecchio = Date.now() - t0 > 6 * 864e5;
+  const base = vecchio ? "https://archive-api.open-meteo.com/v1/archive" : "https://api.open-meteo.com/v1/forecast";
+  const url = `${base}?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${g}&end_date=${g}&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&timezone=auto`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("meteo " + r.status);
+  const j = await r.json();
+  const h = j.hourly;
+  if (!h || !h.time) return null;
+  const off = (j.utc_offset_seconds || 0) * 1e3;
+  const ore = h.time.map((s, i) => ({ i, t: Date.parse(s + "Z") - off })).filter((o) => o.t >= t0 - 36e5 && o.t <= t1 + 18e5);
+  if (!ore.length) return null;
+  const T = ore.map((o) => h.temperature_2m[o.i]).filter((v) => v !== null);
+  const W = ore.map((o) => h.wind_speed_10m[o.i]).filter((v) => v !== null);
+  const D = ore.map((o) => h.wind_direction_10m[o.i]).filter((v) => v !== null);
+  const C = ore.map((o) => h.weather_code[o.i]);
+  const primo = descr(C[0]), ultimo = descr(C[C.length - 1]);
+  let sx = 0, sy = 0;
+  D.forEach((a) => {
+    sx += Math.sin(a * Math.PI / 180);
+    sy += Math.cos(a * Math.PI / 180);
+  });
+  const dm = (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360;
+  return {
+    testo: primo === ultimo ? primo : `${primo}, poi ${ultimo}`,
+    tmin: Math.round(Math.min(...T)),
+    tmax: Math.round(Math.max(...T)),
+    vento: W.length ? `vento da ${DIR[Math.round(dm / 45) % 8]}, ${Math.round(Math.min(...W))}\u2013${Math.round(Math.max(...W))} km/h` : "",
+    fonte: vecchio ? "archivio storico (rianalisi ERA5)" : "modelli meteo recenti",
+    codice: C[Math.floor(C.length / 2)]
+  };
+}
+
+// src/terreno.js
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
+var DEM_PREDEFINITO = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+var TERRA = 11556143;
+var AVORIO = 16513007;
+var lon2px = (lon, z) => (lon + 180) / 360 * 256 * 2 ** z;
+var lat2px = (lat, z) => {
+  const s = Math.sin(lat * Math.PI / 180);
+  return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z;
+};
+function caricaImmagine(url) {
+  return new Promise((res) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+}
+var SCALA = [
+  [400, [118, 132, 86]],
+  [1e3, [126, 139, 89]],
+  [1500, [140, 150, 98]],
+  [1900, [160, 162, 113]],
+  [2300, [176, 168, 136]],
+  [2700, [184, 178, 163]],
+  [3100, [214, 211, 203]],
+  [3600, [242, 239, 233]]
+];
+function coloreQuota(h) {
+  if (h <= SCALA[0][0]) return SCALA[0][1];
+  for (let i = 1; i < SCALA.length; i++) if (h < SCALA[i][0]) {
+    const [h0, c0] = SCALA[i - 1], [h1, c1] = SCALA[i], f = (h - h0) / (h1 - h0);
+    return [c0[0] + (c1[0] - c0[0]) * f, c0[1] + (c1[1] - c0[1]) * f, c0[2] + (c1[2] - c0[2]) * f];
+  }
+  return SCALA[SCALA.length - 1][1];
+}
+var Terreno = class {
+  constructor(contenitore, opzioni = {}) {
+    this.box = contenitore;
+    this.dem = opzioni.dem || DEM_PREDEFINITO;
+    this.esag = opzioni.esagerazione || 1;
+    this.onSeleziona = opzioni.onSeleziona || (() => {
+    });
+    this.segni = [];
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.box.appendChild(this.renderer.domElement);
+    this.strato = document.createElement("div");
+    this.strato.className = "segni3d";
+    this.box.appendChild(this.strato);
+    this.scena = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(38, 1, 10, 2e5);
+    this.controlli = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controlli.enableDamping = true;
+    this.controlli.dampingFactor = 0.08;
+    this.controlli.maxPolarAngle = 1.36;
+    this.linee = [];
+    new ResizeObserver(() => this.adatta()).observe(this.box);
+    this.adatta();
+    const giro = () => {
+      this.raf = requestAnimationFrame(giro);
+      this.controlli.update();
+      this.disegna();
+    };
+    giro();
+  }
+  adatta() {
+    const w = this.box.clientWidth, h = this.box.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.renderer.domElement.style.width = "100%";
+    this.renderer.domElement.style.height = "100%";
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    for (const l of this.linee) l.material.resolution.set(w, h);
+  }
+  // ---- quote ----
+  async carica(punti) {
+    let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
+    for (const p of punti) {
+      la0 = Math.min(la0, p.lat);
+      la1 = Math.max(la1, p.lat);
+      lo0 = Math.min(lo0, p.lon);
+      lo1 = Math.max(lo1, p.lon);
+    }
+    const mLat = Math.max((la1 - la0) * 0.28, 0.011), mLon = Math.max((lo1 - lo0) * 0.28, 0.011 / Math.cos(la0 * Math.PI / 180));
+    la0 -= mLat;
+    la1 += mLat;
+    lo0 -= mLon;
+    lo1 += mLon;
+    let z = 14;
+    for (; z > 9; z--) {
+      const nx = Math.floor(lon2px(lo1, z) / 256) - Math.floor(lon2px(lo0, z) / 256) + 1;
+      const ny = Math.floor(lat2px(la0, z) / 256) - Math.floor(lat2px(la1, z) / 256) + 1;
+      if (nx * ny <= 30) break;
+    }
+    const tx0 = Math.floor(lon2px(lo0, z) / 256), tx1 = Math.floor(lon2px(lo1, z) / 256);
+    const ty0 = Math.floor(lat2px(la1, z) / 256), ty1 = Math.floor(lat2px(la0, z) / 256);
+    const W = (tx1 - tx0 + 1) * 256, H = (ty1 - ty0 + 1) * 256;
+    const tela = document.createElement("canvas");
+    tela.width = W;
+    tela.height = H;
+    const cx = tela.getContext("2d", { willReadFrequently: true });
+    const lavori = [];
+    let mancanti = 0;
+    for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
+      const url = this.dem.replace("{z}", z).replace("{x}", tx).replace("{y}", ty);
+      lavori.push(caricaImmagine(url).then((im) => {
+        if (im) cx.drawImage(im, (tx - tx0) * 256, (ty - ty0) * 256);
+        else mancanti++;
+      }));
+    }
+    await Promise.all(lavori);
+    if (mancanti === lavori.length) throw new Error("Non riesco a scaricare le quote del terreno (serve la connessione).");
+    let dati;
+    try {
+      dati = cx.getImageData(0, 0, W, H).data;
+    } catch (e) {
+      throw new Error("Il server delle quote non permette la lettura (CORS).");
+    }
+    const Q = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) Q[i] = dati[i * 4] * 256 + dati[i * 4 + 1] + dati[i * 4 + 2] / 256 - 32768;
+    let qmin = Infinity;
+    for (let i = 0; i < W * H; i++) if (Q[i] > -500 && Q[i] < qmin) qmin = Q[i];
+    for (let i = 0; i < W * H; i++) if (!(Q[i] > -500)) Q[i] = qmin;
+    const ox = tx0 * 256, oy = ty0 * 256;
+    const x0 = Math.floor(lon2px(lo0, z) - ox), x1 = Math.ceil(lon2px(lo1, z) - ox);
+    const y0 = Math.floor(lat2px(la1, z) - oy), y1 = Math.ceil(lat2px(la0, z) - oy);
+    const latC = (la0 + la1) / 2;
+    const mpp = 156543.03392 * Math.cos(latC * Math.PI / 180) / 2 ** z;
+    Object.assign(this, { z, ox, oy, W, H, Q, x0, x1, y0, y1, mpp, punti });
+    this.pxC = (x0 + x1) / 2;
+    this.pyC = (y0 + y1) / 2;
+    let hmin = Infinity, hmax = -Infinity;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const h = Q[y * W + x];
+      if (h < hmin) hmin = h;
+      if (h > hmax) hmax = h;
+    }
+    this.hmin = hmin;
+    this.hmax = hmax;
+    this.costruisci();
+    return { zoom: z, mpp };
+  }
+  quotaPx(px, py) {
+    const { W, H, Q } = this;
+    px = Math.max(0, Math.min(W - 1.001, px));
+    py = Math.max(0, Math.min(H - 1.001, py));
+    const x = Math.floor(px), y = Math.floor(py), fx = px - x, fy = py - y, i = y * W + x;
+    return (Q[i] * (1 - fx) + Q[i + 1] * fx) * (1 - fy) + (Q[i + W] * (1 - fx) + Q[i + W + 1] * fx) * fy;
+  }
+  pxDi(lat, lon) {
+    return [lon2px(lon, this.z) - this.ox, lat2px(lat, this.z) - this.oy];
+  }
+  mondo(lat, lon, sopra = 0) {
+    const [px, py] = this.pxDi(lat, lon);
+    return new THREE.Vector3((px - this.pxC) * this.mpp, (this.quotaPx(px, py) - this.hmin) * this.esag + sopra, (py - this.pyC) * this.mpp);
+  }
+  quotaMondo(x, z) {
+    return (this.quotaPx(x / this.mpp + this.pxC, z / this.mpp + this.pyC) - this.hmin) * this.esag;
+  }
+  // ---- stile "carta escursionistica": strati vettoriali (boschi, acque, sentieri, nomi) ----
+  impostaCarta(dati) {
+    this.carta = dati;
+    if (this.suolo) {
+      const m = this.suolo.material;
+      m.map.dispose();
+      m.map = this.tessitura();
+      m.needsUpdate = true;
+    }
+  }
+  tessituraCarta() {
+    const { x0, x1, y0, y1, mpp } = this, D = this.carta;
+    const w = x1 - x0, h = y1 - y0, s = Math.min(3, Math.sqrt(9e6 / (w * h)));
+    const tw = Math.min(4096, Math.round(w * s)), th = Math.min(4096, Math.round(h * s));
+    const kx = tw / w, ky = th / h;
+    const tex = (lon, lat) => [(lon2px(lon, this.z) - this.ox - x0) * kx, (lat2px(lat, this.z) - this.oy - y0) * ky];
+    const c = document.createElement("canvas");
+    c.width = tw;
+    c.height = th;
+    const g = c.getContext("2d");
+    const anello = (a) => {
+      a.forEach(([lo, la], i) => {
+        const [x, y] = tex(lo, la);
+        i ? g.lineTo(x, y) : g.moveTo(x, y);
+      });
+      g.closePath();
+    };
+    const aree = (tipo, colore) => {
+      g.fillStyle = colore;
+      for (const A of D.aree.filter((a) => a.tipo === tipo)) {
+        g.beginPath();
+        A.anelli.forEach(anello);
+        g.fill("evenodd");
+      }
+    };
+    g.fillStyle = "rgb(238,236,214)";
+    g.fillRect(0, 0, tw, th);
+    aree("arbusti", "rgb(216,226,186)");
+    aree("bosco", "rgb(196,216,166)");
+    aree("ghiaione", "rgb(229,225,216)");
+    aree("ghiacciaio", "rgb(241,246,249)");
+    const base = g.getImageData(0, 0, tw, th), o = base.data;
+    const az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180;
+    const lx = Math.sin(az) * Math.cos(alt), ly = -Math.cos(az) * Math.cos(alt), lz = Math.sin(alt);
+    const dpx = w / tw, passo = mpp * dpx;
+    for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
+      const px = x0 + (i + 0.5) * dpx, py = y0 + (j + 0.5) * h / th;
+      const e = this.quotaPx(px, py);
+      const ex = this.quotaPx(px + dpx, py) - this.quotaPx(px - dpx, py), ey = this.quotaPx(px, py + dpx) - this.quotaPx(px, py - dpx);
+      const dx = ex / (2 * passo), dy = ey / (2 * passo), n = Math.hypot(dx, dy, 1);
+      const luce = Math.max(0, (-dx * lx - dy * ly + lz) / n);
+      const pend = Math.atan(Math.hypot(dx, dy)) * 180 / Math.PI;
+      const q = (j * tw + i) * 4;
+      let r = o[q], gg = o[q + 1], b = o[q + 2];
+      const ghiaccio = r > 238 && b > 246;
+      if (!ghiaccio) {
+        const k = Math.min(1, Math.max(0, (pend - 38) / 12));
+        r += (206 - r) * k;
+        gg += (200 - gg) * k;
+        b += (190 - b) * k;
+      }
+      if (r < 232 && r > 226 && b > 212 && b < 220 && (i * 7919 + j * 104729) % 97 < 9) {
+        r -= 40;
+        gg -= 40;
+        b -= 40;
+      }
+      const sf = 0.64 + 0.48 * luce;
+      r *= sf;
+      gg *= sf;
+      b *= sf;
+      const grad = Math.hypot(ex, ey) / 2;
+      if (grad > 0.01) {
+        for (const [eq, larg, a] of [[100, 1.2, 0.6], [25, 0.55, 0.3]]) {
+          const v = e / eq, dist = Math.abs(v - Math.round(v)) * eq / grad;
+          const al = Math.max(0, Math.min(1, larg + 0.5 - dist)) * a;
+          if (al > 0) {
+            const [cr, cg, cb] = ghiaccio ? [90, 140, 190] : [150, 100, 55];
+            r += (cr - r) * al;
+            gg += (cg - gg) * al;
+            b += (cb - b) * al;
+            break;
+          }
+        }
+      }
+      o[q] = r;
+      o[q + 1] = gg;
+      o[q + 2] = b;
+    }
+    g.putImageData(base, 0, 0);
+    g.lineJoin = g.lineCap = "round";
+    g.fillStyle = "rgb(158,198,220)";
+    g.strokeStyle = "rgb(70,128,170)";
+    g.lineWidth = 1.6;
+    for (const A of D.aree.filter((a) => a.tipo === "acqua")) {
+      g.beginPath();
+      A.anelli.forEach(anello);
+      g.fill("evenodd");
+      g.stroke();
+    }
+    const linea = (L) => {
+      g.beginPath();
+      L.punti.forEach(([lo, la], i) => {
+        const [x, y] = tex(lo, la);
+        i ? g.lineTo(x, y) : g.moveTo(x, y);
+      });
+      g.stroke();
+    };
+    g.strokeStyle = "rgb(74,132,178)";
+    g.lineWidth = 2.2;
+    D.linee.filter((l) => l.tipo === "torrente").forEach(linea);
+    for (const L of D.linee.filter((l) => l.tipo === "strada")) {
+      g.setLineDash([]);
+      g.strokeStyle = "rgb(120,110,95)";
+      g.lineWidth = 6;
+      linea(L);
+      g.strokeStyle = "#fbf7ef";
+      g.lineWidth = 3.6;
+      linea(L);
+    }
+    g.strokeStyle = "rgb(60,52,44)";
+    g.lineWidth = 2.6;
+    g.setLineDash([11, 6]);
+    D.linee.filter((l) => l.tipo === "sentiero").forEach(linea);
+    g.setLineDash([4, 7]);
+    D.linee.filter((l) => l.tipo === "sentiero_ee").forEach(linea);
+    g.setLineDash([]);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    return t;
+  }
+  // ---- texture: colori per quota, ombre del rilievo, curve di livello ----
+  tessitura() {
+    if (this.carta) return this.tessituraCarta();
+    const { x0, x1, y0, y1, W, Q, mpp } = this;
+    const w = x1 - x0, h = y1 - y0, s = Math.min(2, Math.sqrt(42e5 / (w * h)));
+    const tw = Math.min(4096, Math.round(w * s)), th = Math.min(4096, Math.round(h * s));
+    const c = document.createElement("canvas");
+    c.width = tw;
+    c.height = th;
+    const g = c.getContext("2d"), img = g.createImageData(tw, th), o = img.data;
+    const az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180;
+    const lx = Math.sin(az) * Math.cos(alt), ly = -Math.cos(az) * Math.cos(alt), lz = Math.sin(alt);
+    const passo = mpp * w / tw;
+    for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
+      const px = x0 + (i + 0.5) * w / tw, py = y0 + (j + 0.5) * h / th;
+      const e = this.quotaPx(px, py);
+      const d = w / tw;
+      const dx = (this.quotaPx(px + d, py) - this.quotaPx(px - d, py)) / (2 * passo);
+      const dy = (this.quotaPx(px, py + d) - this.quotaPx(px, py - d)) / (2 * passo);
+      const n = Math.hypot(dx, dy, 1), nx = -dx / n, ny = -dy / n, nz = 1 / n;
+      const luce = Math.max(0, nx * lx + ny * ly + nz * lz);
+      const pend = Math.atan(Math.hypot(dx, dy));
+      let [r, gg, b] = coloreQuota(e);
+      const roccia = Math.min(1, Math.max(0, (pend - 0.6) / 0.35));
+      r += (163 - r) * roccia * 0.7;
+      gg += (155 - gg) * roccia * 0.7;
+      b += (140 - b) * roccia * 0.7;
+      const k = 0.52 + 0.62 * luce;
+      r *= k;
+      gg *= k;
+      b *= k;
+      const e2 = this.quotaPx(px + d, py), e3 = this.quotaPx(px, py + d);
+      let cur = 0;
+      if (Math.floor(e / 250) !== Math.floor(e2 / 250) || Math.floor(e / 250) !== Math.floor(e3 / 250)) cur = 0.34;
+      else if (Math.floor(e / 50) !== Math.floor(e2 / 50) || Math.floor(e / 50) !== Math.floor(e3 / 50)) cur = 0.15;
+      r += (43 - r) * cur;
+      gg += (42 - gg) * cur;
+      b += (38 - b) * cur;
+      const q = (j * tw + i) * 4;
+      o[q] = r;
+      o[q + 1] = gg;
+      o[q + 2] = b;
+      o[q + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    return t;
+  }
+  costruisci() {
+    const { x0, x1, y0, y1, mpp } = this;
+    const w = x1 - x0, h = y1 - y0;
+    const nx = Math.min(420, w), ny = Math.max(2, Math.round(nx * h / w));
+    const geo = new THREE.PlaneGeometry(w * mpp, h * mpp, nx, ny);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, this.quotaMondo(pos.getX(i), pos.getZ(i)));
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshBasicMaterial({ map: this.tessitura() });
+    this.suolo = new THREE.Mesh(geo, mat);
+    this.scena.add(this.suolo);
+    this.pareti(nx, ny, w * mpp, h * mpp);
+    this.traccia();
+    this.inquadra("3d");
+  }
+  // pareti del "plastico"
+  pareti(nx, ny, LW, LH) {
+    const base = -Math.max(120, (this.hmax - this.hmin) * 0.12);
+    const lati = [
+      { n: nx, p: (k) => [-LW / 2 + LW * k / nx, -LH / 2], c: [0.8, 0.76, 0.68] },
+      { n: nx, p: (k) => [-LW / 2 + LW * k / nx, LH / 2], c: [0.7, 0.66, 0.58] },
+      { n: ny, p: (k) => [-LW / 2, -LH / 2 + LH * k / ny], c: [0.74, 0.7, 0.62] },
+      { n: ny, p: (k) => [LW / 2, -LH / 2 + LH * k / ny], c: [0.66, 0.62, 0.55] }
+    ];
+    for (const L of lati) {
+      const v = [], col = [], idx = [];
+      for (let k = 0; k <= L.n; k++) {
+        const [x, z] = L.p(k), y = this.quotaMondo(x * 0.9999, z * 0.9999);
+        v.push(x, y, z, x, base, z);
+        col.push(...L.c, ...L.c.map((c) => c * 0.82));
+        if (k) {
+          const a = (k - 1) * 2;
+          idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      g.setIndex(idx);
+      this.scena.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+    }
+    const fondo = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 9405812 }));
+    fondo.position.y = base;
+    this.scena.add(fondo);
+  }
+  traccia() {
+    const pts = [];
+    let ultimo = -1e9;
+    for (const p of this.punti) {
+      if (p.d - ultimo < 8 && p !== this.punti[this.punti.length - 1]) continue;
+      ultimo = p.d;
+      const v = this.mondo(p.lat, p.lon, 6);
+      pts.push(v.x, v.y, v.z);
+    }
+    const geo = new LineGeometry();
+    geo.setPositions(pts);
+    const alone = new Line2(geo, new LineMaterial({ color: AVORIO, linewidth: 7.5, transparent: true, opacity: 0.92, depthWrite: false }));
+    const anima = new Line2(geo, new LineMaterial({ color: TERRA, linewidth: 3.6, transparent: true, opacity: 1 }));
+    alone.renderOrder = 1;
+    anima.renderOrder = 2;
+    this.linee = [alone, anima];
+    this.scena.add(alone, anima);
+    this.adatta();
+    const b = new THREE.Box3();
+    for (let i = 0; i < pts.length; i += 3) b.expandByPoint(new THREE.Vector3(pts[i], pts[i + 1], pts[i + 2]));
+    this.giroBox = b;
+  }
+  inquadra(modo) {
+    const b = this.giroBox, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+    const diag = Math.hypot(s.x, s.z) || 2e3;
+    this.controlli.target.copy(c);
+    this.controlli.minDistance = diag * 0.12;
+    this.controlli.maxDistance = diag * 4;
+    if (modo === "alto") this.camera.position.set(c.x, c.y + diag * 1.55, c.z + diag * 0.02);
+    else {
+      const a = 200 * Math.PI / 180, el = 38 * Math.PI / 180, D = diag * 1.75;
+      this.camera.position.set(c.x + Math.sin(a) * Math.cos(el) * D, c.y + Math.sin(el) * D, c.z - Math.cos(a) * Math.cos(el) * D);
+    }
+    this.camera.near = diag / 200;
+    this.camera.far = diag * 30;
+    this.camera.updateProjectionMatrix();
+    this.controlli.update();
+  }
+  // ---- segnaposto (elementi HTML sopra la scena, stesso sistema della pagina) ----
+  impostaSegni(lista) {
+    this.strato.innerHTML = "";
+    this.segni = lista.map((s) => {
+      const el = document.createElement("div");
+      if (s.html) {
+        el.className = "et-carta " + (s.classe || "");
+        el.innerHTML = s.html;
+        this.strato.appendChild(el);
+        return { ...s, classeBase: s.classe || "", el, p: this.mondo(s.lat, s.lon, s.sopra ?? 6) };
+      }
+      el.className = "mk " + (s.classe || "");
+      el.textContent = s.testo || "";
+      if (s.id) {
+        el.style.pointerEvents = "auto";
+        el.style.cursor = "pointer";
+        el.onclick = () => this.onSeleziona(s.id);
+      }
+      if (s.etichetta) {
+        const e = document.createElement("span");
+        e.className = "mk-et";
+        e.innerHTML = s.etichetta;
+        el.appendChild(e);
+      }
+      this.strato.appendChild(el);
+      return { ...s, classeBase: s.classe || "", el, p: this.mondo(s.lat, s.lon, 14) };
+    });
+  }
+  aggiornaSegno(id, classe, etichetta) {
+    for (const s of this.segni) {
+      if (!s.id) continue;
+      s.el.className = "mk " + (s.id === id ? classe : s.classeBase || "");
+      const e = s.el.querySelector(".mk-et");
+      if (e) e.remove();
+      if (s.id === id && etichetta) {
+        const x = document.createElement("span");
+        x.className = "mk-et";
+        x.innerHTML = etichetta;
+        s.el.appendChild(x);
+      }
+    }
+  }
+  nascosto(p) {
+    const c = this.camera.position, N = 40;
+    for (let k = 2; k < N; k++) {
+      const f = k / N, x = p.x + (c.x - p.x) * f, y = p.y + (c.y - p.y) * f, z = p.z + (c.z - p.z) * f;
+      if (this.quotaMondo(x, z) > y + 4) return true;
+    }
+    return false;
+  }
+  disegna() {
+    this.renderer.render(this.scena, this.camera);
+    if (!this.segni.length) return;
+    const w = this.box.clientWidth, h = this.box.clientHeight, v = new THREE.Vector3();
+    for (const s of this.segni) {
+      v.copy(s.p).project(this.camera);
+      const dentro = v.z < 1 && Math.abs(v.x) <= 1.05 && Math.abs(v.y) <= 1.05;
+      s.el.style.display = dentro ? "" : "none";
+      if (!dentro) continue;
+      s.el.style.left = ((v.x + 1) / 2 * w).toFixed(1) + "px";
+      s.el.style.top = ((1 - v.y) / 2 * h).toFixed(1) + "px";
+      s.el.style.opacity = this.nascosto(s.p) ? 0.35 : 1;
+    }
+  }
+};
+
+// src/archivio.js
+var comeDataUrl = (blob) => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result);
+  r.onerror = rej;
+  r.readAsDataURL(blob);
+});
+var ArchivioDrive = class {
+  constructor() {
+    this.dove = "Drive";
+    this.cache = /* @__PURE__ */ new Map();
+  }
+  chiama(fn, ...a) {
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler((e) => rej(new Error(e && e.message || String(e))))[fn](...a));
+  }
+  async elenco() {
+    return JSON.parse(await this.chiama("elenco"));
+  }
+  async salva(costruisciMeta2, gpx, fotoNuove = [], avanzamento = () => {
+  }) {
+    let meta = costruisciMeta2();
+    const id = await this.chiama("salvaGita", JSON.stringify(meta), gpx || null);
+    for (let i = 0; i < fotoNuove.length; i++) {
+      const f = fotoNuove[i];
+      avanzamento(i, fotoNuove.length);
+      const r = await this.chiama("salvaFoto", id, f.id, await comeDataUrl(f.blob), await comeDataUrl(f.blobMini));
+      f.refG = r.g;
+      f.refM = r.m;
+    }
+    if (fotoNuove.length) {
+      meta = costruisciMeta2(id);
+      await this.chiama("salvaGita", JSON.stringify({ ...meta, id }), null);
+    }
+    return id;
+  }
+  async leggi(id) {
+    const r = await this.chiama("leggiGita", id);
+    return { meta: JSON.parse(r.meta), gpx: r.gpx };
+  }
+  async immagine(ref) {
+    if (!ref) return null;
+    if (!this.cache.has(ref)) this.cache.set(ref, this.chiama("immagine", ref));
+    return this.cache.get(ref);
+  }
+  elimina(id) {
+    return this.chiama("eliminaGita", id);
+  }
+};
+var ArchivioLocale = class {
+  constructor() {
+    this.dove = "questo browser";
+    this.cache = /* @__PURE__ */ new Map();
+    this.db = null;
+  }
+  apri() {
+    if (this.db) return this.db;
+    this.db = new Promise((res, rej) => {
+      const r = indexedDB.open("libro-di-vetta", 1);
+      r.onupgradeneeded = () => {
+        r.result.createObjectStore("gite");
+        r.result.createObjectStore("immagini");
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  }
+  async op(store, modo, fn) {
+    const db = await this.apri();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, modo), st = tx.objectStore(store), q = fn(st);
+      tx.oncomplete = () => res(q && q.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  async elenco() {
+    const tutte = await this.op("gite", "readonly", (st) => st.getAll());
+    return (tutte || []).map((g) => ({ ...g.meta.riassunto, id: g.meta.id }));
+  }
+  async salva(costruisciMeta2, gpx, fotoNuove = [], avanzamento = () => {
+  }) {
+    let meta = costruisciMeta2();
+    const id = meta.id || "g" + Date.now().toString(36);
+    for (let i = 0; i < fotoNuove.length; i++) {
+      const f = fotoNuove[i];
+      avanzamento(i, fotoNuove.length);
+      f.refG = `${id}/${f.id}`;
+      f.refM = `${id}/${f.id}_m`;
+      await this.op("immagini", "readwrite", (st) => {
+        st.put(f.blob, f.refG);
+        st.put(f.blobMini, f.refM);
+      });
+    }
+    meta = { ...costruisciMeta2(id), id };
+    const prima = await this.op("gite", "readonly", (st) => st.get(id));
+    await this.op("gite", "readwrite", (st) => st.put({ meta, gpx: gpx || prima?.gpx }, id));
+    return id;
+  }
+  async leggi(id) {
+    const g = await this.op("gite", "readonly", (st) => st.get(id));
+    if (!g) throw new Error("Gita non trovata");
+    return g;
+  }
+  async immagine(ref) {
+    if (!ref) return null;
+    if (!this.cache.has(ref)) this.cache.set(ref, this.op("immagini", "readonly", (st) => st.get(ref)).then((b) => b ? URL.createObjectURL(b) : null));
+    return this.cache.get(ref);
+  }
+  async elimina(id) {
+    const g = await this.leggi(id);
+    await this.op("immagini", "readwrite", (st) => {
+      for (const f of g.meta.foto || []) {
+        if (f.refG) st.delete(f.refG);
+        if (f.refM) st.delete(f.refM);
+      }
+    });
+    await this.op("gite", "readwrite", (st) => st.delete(id));
+  }
+};
+function creaArchivio(cfg = {}, accesso2 = null) {
+  if (cfg.api) return new ArchivioAPI(cfg.api, accesso2);
+  return typeof google !== "undefined" && google.script && google.script.run ? new ArchivioDrive() : new ArchivioLocale();
+}
+var ArchivioAPI = class {
+  constructor(url, accesso2) {
+    this.url = url;
+    this.accesso = accesso2;
+    this.dove = "Drive";
+    this.cache = /* @__PURE__ */ new Map();
+  }
+  async chiama(azione, argomenti = {}, ospite = null) {
+    const corpo = { azione, ...argomenti };
+    if (ospite) corpo.codice = ospite;
+    else corpo.token = this.accesso.token();
+    let r;
+    try {
+      r = await fetch(this.url, { method: "POST", body: JSON.stringify(corpo), headers: { "Content-Type": "text/plain;charset=utf-8" } });
+    } catch (e) {
+      throw Object.assign(new Error("Non riesco a raggiungere il servizio. Controlla la connessione."), { codice: "RETE" });
+    }
+    let j;
+    try {
+      j = await r.json();
+    } catch (e) {
+      throw Object.assign(new Error("Risposta inattesa dal servizio."), { codice: "RETE" });
+    }
+    if (!j.ok) {
+      const e = Object.assign(new Error(j.errore), { codice: j.codice });
+      if (j.codice === "AUTH" && !ospite) this.accesso.scaduto();
+      throw e;
+    }
+    return j.dati;
+  }
+  chiSono() {
+    return this.chiama("chiSono");
+  }
+  elenco() {
+    return this.chiama("elenco");
+  }
+  async salva(costruisciMeta2, gpx, fotoNuove = [], avanzamento = () => {
+  }) {
+    let meta = costruisciMeta2();
+    const id = await this.chiama("salvaGita", { meta: JSON.stringify(meta), gpx: gpx || null });
+    for (let i = 0; i < fotoNuove.length; i++) {
+      const f = fotoNuove[i];
+      avanzamento(i, fotoNuove.length);
+      const r = await this.chiama("salvaFoto", { id, idFoto: f.id, grande: await comeDataUrl(f.blob), mini: await comeDataUrl(f.blobMini) });
+      f.refG = r.g;
+      f.refM = r.m;
+    }
+    meta = costruisciMeta2(id);
+    if (fotoNuove.length || !meta.id) await this.chiama("salvaGita", { meta: JSON.stringify({ ...meta, id }), gpx: null });
+    return id;
+  }
+  async leggi(id) {
+    const r = await this.chiama("leggiGita", { id });
+    return { meta: JSON.parse(r.meta), gpx: r.gpx, ospiti: r.ospiti || [], codice: r.codice };
+  }
+  immagine(ref) {
+    if (!ref) return Promise.resolve(null);
+    if (!this.cache.has(ref)) this.cache.set(ref, this.chiama("immagine", { ref }).catch(() => null));
+    return this.cache.get(ref);
+  }
+  elimina(id) {
+    return this.chiama("eliminaGita", { id });
+  }
+  apriCompagnia(id) {
+    return this.chiama("apriCompagnia", { id });
+  }
+  chiudiCompagnia(id) {
+    return this.chiama("chiudiCompagnia", { id });
+  }
+  // ospite (con il codice, senza accesso)
+  async ospiteGita(cod) {
+    const r = await this.chiama("ospiteGita", {}, cod);
+    return { meta: JSON.parse(r.meta), gpx: r.gpx, ospiti: r.ospiti || [], di: r.di };
+  }
+  ospiteImmagine(cod, ref) {
+    const k = cod + ":" + ref;
+    if (!this.cache.has(k)) this.cache.set(k, this.chiama("ospiteImmagine", { ref }, cod).catch(() => null));
+    return this.cache.get(k);
+  }
+  async ospiteFoto(cod, f, autore) {
+    return this.chiama("ospiteFoto", {
+      idFoto: f.id,
+      autore,
+      grande: await comeDataUrl(f.blob),
+      mini: await comeDataUrl(f.blobMini),
+      info: { nome: f.nome, t: f.t, fuso: f.fuso, latFoto: f.latFoto, lonFoto: f.lonFoto, w: f.w, h: f.h }
+    }, cod);
+  }
+  // amministratore
+  stato() {
+    return this.chiama("adminStato");
+  }
+  invita(email, nome, ruolo) {
+    return this.chiama("adminInvita", { email, nome, ruolo });
+  }
+  rimuovi(email) {
+    return this.chiama("adminRimuovi", { email });
+  }
+  chiudiCodice(codice) {
+    return this.chiama("adminChiudiCodice", { codice });
+  }
+};
+
+// src/accesso.js
+var leggiPayload = (jwt) => {
+  try {
+    const p = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(escape(atob(p))));
+  } catch (e) {
+    return null;
+  }
+};
+var Accesso = class {
+  constructor(clientId) {
+    this.clientId = clientId;
+    this.t = null;
+    this.p = null;
+    this.alScadere = () => {
+    };
+    this.allIngresso = () => {
+    };
+    const s = sessionStorage.getItem("ldv_token");
+    if (s) this.imposta(s, false);
+  }
+  imposta(jwt, avvisa = true) {
+    const p = leggiPayload(jwt);
+    if (!p || !p.exp || p.exp * 1e3 < Date.now() + 2e4) return false;
+    this.t = jwt;
+    this.p = p;
+    sessionStorage.setItem("ldv_token", jwt);
+    if (avvisa) this.allIngresso();
+    return true;
+  }
+  valido() {
+    return !!(this.t && this.p && this.p.exp * 1e3 > Date.now() + 2e4);
+  }
+  token() {
+    return this.t;
+  }
+  get email() {
+    return this.p?.email || "";
+  }
+  get nome() {
+    return this.p?.given_name || this.p?.name || "";
+  }
+  scaduto() {
+    this.t = null;
+    this.p = null;
+    sessionStorage.removeItem("ldv_token");
+    this.alScadere();
+  }
+  esci() {
+    try {
+      window.google?.accounts?.id?.disableAutoSelect();
+    } catch (e) {
+    }
+    this.t = null;
+    this.p = null;
+    sessionStorage.removeItem("ldv_token");
+  }
+  libreria() {
+    if (window.google?.accounts?.id) return Promise.resolve();
+    if (!this._lib) this._lib = new Promise((ok, ko) => {
+      const s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = () => ok();
+      s.onerror = () => ko(new Error("Non riesco a caricare l\u2019accesso di Google."));
+      document.head.appendChild(s);
+    });
+    return this._lib;
+  }
+  async bottone(el) {
+    await this.libreria();
+    google.accounts.id.initialize({ client_id: this.clientId, callback: (r) => this.imposta(r.credential), auto_select: true, cancel_on_tap_outside: false });
+    google.accounts.id.renderButton(el, { theme: "outline", size: "large", text: "signin_with", shape: "rectangular", locale: "it", width: 280 });
+    google.accounts.id.prompt();
+  }
+};
+
+// src/app.js
+var import_qrcode_generator = __toESM(require_qrcode());
+var CFG = window.LDV_CONFIG || {};
+var accesso = CFG.api ? new Accesso(CFG.clientId) : null;
+var archivio = creaArchivio(CFG, accesso);
+var ESEMPIO = CFG.esempio ?? "esempio/";
+var CONTATTO = CFG.contatto || "";
+var archivioEsempio = {
+  immagine: (ref) => Promise.resolve(ref ? ESEMPIO + ref : null),
+  async leggi() {
+    const [m, g] = await Promise.all([fetch(ESEMPIO + "scheda.json"), fetch(ESEMPIO + "traccia.gpx")]);
+    if (!m.ok || !g.ok) throw new Error("la gita di esempio non \xE8 disponibile");
+    return { meta: await m.json(), gpx: await g.text(), ospiti: [] };
+  }
+};
+var fonte = () => S.esempio ? archivioEsempio : archivio;
+var nuovaGitaVuota = () => ({
+  id: null,
+  nomeFile: "",
+  gpx: null,
+  gpxTesto: "",
+  gpxCambiato: false,
+  punti: null,
+  numeri: null,
+  foto: [],
+  titolo: "",
+  con: "",
+  note: "",
+  diff: "E",
+  sel: null,
+  meteo: null,
+  attesa: null,
+  copertina: null,
+  salvataAlle: null,
+  codice: null,
+  compagnia: false,
+  esempio: false,
+  dem: null,
+  carta: null
+});
+var S = { ...nuovaGitaVuota(), terreno: null, vista: "diario", lavori: 0, diario: null, anno: null, utente: null };
+var $ = (s, r = document) => r.querySelector(s);
+var app = $("#app");
+var it = (n, dec = 0) => n.toLocaleString("it-IT", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: "always" });
+var fKm = (m) => it(m / 1e3, m < 9950 ? 2 : 1);
+var fM = (m) => m === null || m === void 0 ? "\u2014" : it(Math.round(m));
+var fOra = (t) => t ? new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "";
+var fDur = (s) => {
+  let h = Math.floor(s / 3600), m = Math.round((s - h * 3600) / 60);
+  if (m === 60) {
+    h++;
+    m = 0;
+  }
+  return `${h} h ${String(m).padStart(2, "0")}`;
+};
+var fData = (t) => {
+  const s = new Date(t).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return s[0].toUpperCase() + s.slice(1);
+};
+var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var breve = (t, max = 34) => {
+  t = String(t || "").trim();
+  const a = t.split(/\s*[:;]\s/)[0];
+  if (a.length <= max) return a;
+  const c = a.slice(0, max);
+  return c.slice(0, Math.max(c.lastIndexOf(" "), 12)) + "\u2026";
+};
+var titolo = () => S.titolo.trim() || S.gpx?.nome || (S.numeri?.inizio ? "Gita del " + new Date(S.numeri.inizio).toLocaleDateString("it-IT") : "Gita senza nome");
+var persone = () => S.con.split(/,| e /).map((x) => x.trim()).filter(Boolean);
+var iniziali = (n) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+var COLORI = ["#2f4a3b", "#b0552f", "#5b6b7a", "#8a6d3b"];
+function nav(attiva, chiara) {
+  if (accesso && !S.utente) return `<div class="nav ${chiara ? "" : "scura"}"><span class="marchio">Libro di vetta</span><nav><button data-vai="accesso">\u2190 Accedi</button></nav></div>`;
+  const voci = [["diario", "Diario", false], ["nuova", "Nuova gita", false], ["scheda", "La gita", !S.punti], ["pianifica", "Pianifica", true], ["video", "Video", true]];
+  if (S.utente?.ruolo === "amministratore") voci.push(["gestione", "Gestione", false]);
+  return `<div class="nav ${chiara ? "" : "scura"}"><span class="marchio">Libro di vetta</span><nav>${voci.map(([k, t, dis]) => `<button data-vai="${k}" class="${k === attiva ? "att" : ""}" ${dis ? "disabled" : ""}>${t}</button>`).join("")}</nav><button class="tu" id="tu" title="${esc(S.utente ? S.utente.nome + " \xB7 " + S.utente.email + " \u2014 clic per uscire" : "")}">${esc(S.utente ? iniziali(S.utente.nome || S.utente.email) : "Tu")}</button></div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-vai]");
+  if (b && !b.disabled) vai(b.dataset.vai);
+});
+function fermaTerreno() {
+  if (S.terreno) {
+    cancelAnimationFrame(S.terreno.raf);
+    S.terreno.renderer.dispose();
+    S.terreno = null;
+  }
+}
+function vai(v) {
+  fermaTerreno();
+  if (v === "accesso") return vistaAccesso();
+  if (v === "nuova" && (S.id || S.esempio)) Object.assign(S, nuovaGitaVuota());
+  S.vista = v === "modifica" ? "nuova" : v;
+  if (S.vista === "scheda") vistaScheda();
+  else if (S.vista === "diario") vistaDiario();
+  else if (S.vista === "gestione") vistaGestione();
+  else vistaNuova();
+  window.scrollTo(0, 0);
+}
+var piede = (destra = "") => `<div class="piede"><span class="f it" style="font-size:18px;color:#2f4a3b">Libro di vetta</span><span>${destra}</span></div>`;
+function vistaNuova() {
+  app.innerHTML = `
+  <header class="testata">${nav("nuova", false)}<h1>${S.id ? "Modifica la gita" : "Nuova gita"}</h1><p>${S.id ? "Puoi aggiungere foto, cambiare il racconto o sostituire la traccia." : "Trascina qui ci\xF2 che hai portato a casa."}</p></header>
+  <div class="modulo"><div>
+    <section class="sez"><h2><b>1</b>La traccia e le foto</h2>
+      <p>Il file .gpx dal registratore (o da qualsiasi app che salvi l\u2019ora dei punti) e le foto della giornata. Ogni foto trova il suo punto confrontando l\u2019ora di scatto con l\u2019ora dei passi.</p>
+      <div class="caduta" id="caduta"><div class="f">Trascina qui la traccia e le foto</div>
+        <p style="font-size:14.5px;color:#4a463d;margin:8px 0 18px">un file .gpx \xB7 foto JPEG o HEIC \xB7 tutto insieme o un po\u2019 alla volta</p>
+        <button class="btn out" id="scegli">Scegli i file</button><input type="file" id="file" multiple accept=".gpx,application/gpx+xml,image/*" hidden></div>
+      <div class="errore" id="errore"></div>
+      <div id="infoGpx"></div>
+      <div class="griglia-foto" id="grigliaFoto"></div>
+      <p id="notaFoto" style="font-size:14px;color:#76705f;margin-top:16px"></p>
+    </section>
+    <section class="sez"><h2><b>2</b>Il racconto</h2><p>Le parole sono tue: il resto \xE8 calcolato.</p>
+      <div class="campo"><div class="lab">Titolo</div><input id="tTitolo" value="${esc(S.titolo)}" placeholder="${esc(S.gpx?.nome || "Dove sei stato?")}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:56px">
+        <div class="campo"><div class="lab">Con chi \xB7 nomi separati da virgola</div><input id="tCon" value="${esc(S.con)}" placeholder="Marta, Luca"></div>
+        <div class="campo"><div class="lab">Difficolt\xE0</div><div class="seg" id="tDiff">${["T", "E", "EE", "EEA"].map((d) => `<button data-d="${d}" class="${d === S.diff ? "att" : ""}">${d}</button>`).join("")}</div></div>
+      </div>
+      <div class="campo"><div class="lab">Libro di vetta \xB7 le tue righe</div><textarea id="tNote" placeholder="Com\u2019\xE8 andata?">${esc(S.note)}</textarea></div>
+      ${archivio.apriCompagnia ? `<label class="interruttore" style="margin-top:30px"><input type="checkbox" id="tComp" ${S.compagnia || S.codice ? "checked" : ""} ${S.codice ? "disabled" : ""}><span class="sw"></span>
+        <span><b>Gita in compagnia</b><br><span style="color:#76705f">${S.codice ? `Aperta con il codice <b>${S.codice}</b>: la chiudi dalla scheda.` : "Dopo il salvataggio ricevi un codice: chi lo apre pu\xF2 aggiungere le sue foto, senza accedere."}</span></span></label>` : ""}
+    </section>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="salva" ${S.punti ? "" : "disabled"} style="height:56px;padding:0 30px;font-size:16px">${S.id ? "Salva le modifiche" : "Salva nel diario"}</button>
+      <button class="btn out" id="apri" ${S.punti ? "" : "disabled"} style="height:56px">Guarda la scheda senza salvare</button>
+      <span id="statoSalva" style="font-size:14px;color:#76705f">Le gite si salvano ${archivio.dove === "Drive" ? "nel tuo Google Drive, cartella \xABLibro di vetta\xBB" : "in questo browser (aprendo la pagina da Apps Script si salvano nel Drive)"}.</span></div>
+  </div>
+  <aside class="anteprima" id="anteprima"></aside></div>
+  ${piede("Versione di prova \xB7 passo 2")}`;
+  const inp = $("#file"), cad = $("#caduta");
+  $("#scegli").onclick = () => inp.click();
+  inp.onchange = () => {
+    aggiungiFile([...inp.files]);
+    inp.value = "";
+  };
+  cad.ondragover = (e) => {
+    e.preventDefault();
+    cad.classList.add("sopra");
+  };
+  cad.ondragleave = () => cad.classList.remove("sopra");
+  cad.ondrop = (e) => {
+    e.preventDefault();
+    cad.classList.remove("sopra");
+    aggiungiFile([...e.dataTransfer.files]);
+  };
+  $("#tTitolo").oninput = (e) => S.titolo = e.target.value;
+  $("#tCon").oninput = (e) => S.con = e.target.value;
+  $("#tNote").oninput = (e) => S.note = e.target.value;
+  const tc = $("#tComp");
+  if (tc) tc.onchange = () => S.compagnia = tc.checked;
+  $("#tDiff").onclick = (e) => {
+    const b = e.target.closest("[data-d]");
+    if (!b) return;
+    S.diff = b.dataset.d;
+    [...$("#tDiff").children].forEach((x) => x.classList.toggle("att", x === b));
+  };
+  $("#apri").onclick = () => vai("scheda");
+  $("#salva").onclick = () => salva().then((ok) => ok && vai("scheda"));
+  aggiornaNuova();
+}
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => e.preventDefault());
+async function aggiungiFile(files) {
+  const err = $("#errore");
+  err.textContent = "";
+  const gpx = files.filter((f) => /\.gpx$/i.test(f.name));
+  const img = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|heic|heif|png)$/i.test(f.name));
+  for (const f of gpx) {
+    try {
+      const testo = await f.text(), g = leggiGPX(testo);
+      if (g.conOra < g.punti.length * 0.9) err.textContent = "Attenzione: molti punti della traccia non hanno l\u2019ora. Le foto non potranno trovare il loro posto da sole.";
+      S.gpx = g;
+      S.gpxTesto = testo;
+      S.gpxCambiato = true;
+      S.punti = g.punti;
+      S.nomeFile = f.name;
+      S.numeri = calcolaNumeri(g.punti);
+      S.meteo = null;
+      S.foto.filter((x) => x.come === "a mano").forEach((x) => {
+        x.come = null;
+        x.pos = null;
+      });
+    } catch (e) {
+      err.textContent = `${f.name}: ${e.message}`;
+    }
+  }
+  S.lavori += img.length;
+  aggiornaNuova();
+  for (const f of img) {
+    try {
+      S.foto.push(await leggiFoto(f));
+    } catch (e) {
+      err.textContent = `${f.name}: non riesco a leggere l\u2019immagine.`;
+    }
+    S.lavori--;
+    aggiornaNuova();
+  }
+}
+function aggiornaNuova() {
+  if (S.punti) {
+    collocaFoto(S.foto, S.punti);
+    ordina(S.foto);
+  }
+  const n = S.numeri;
+  $("#infoGpx").innerHTML = S.punti ? `<div class="scheda-file">
+    <svg width="56" height="56" viewBox="0 0 60 60" fill="none"><path d="M8 48 C 16 40, 14 30, 22 28 S 30 34, 36 22 S 46 10, 52 12" stroke="#b0552f" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="48" r="5" fill="#f4eee3" stroke="#b0552f" stroke-width="2.4"/><circle cx="52" cy="12" r="5" fill="#f4eee3" stroke="#b0552f" stroke-width="2.4"/></svg>
+    <div><div class="f" style="font-size:23px">${esc(S.nomeFile)}</div><div style="font-size:15px;color:#4a463d;margin-top:4px">${it(S.punti.length)} punti${S.gpx.conOra === S.punti.length ? ", tutti con l\u2019ora" : `, ${it(S.gpx.conOra)} con l\u2019ora`}${n.inizio ? ` \xB7 ${fData(n.inizio).toLowerCase()}, dalle ${fOra(n.inizio)} alle ${fOra(n.fine)}` : ""}</div></div>
+    <button class="btn" style="color:#b0552f" id="altraTraccia">Sostituisci</button></div>` : "";
+  const alt = $("#altraTraccia");
+  if (alt) alt.onclick = () => $("#file").click();
+  $("#grigliaFoto").innerHTML = S.foto.slice().sort((a, b) => (a.n ?? 999) - (b.n ?? 999)).map((f) => {
+    const p = f.pos;
+    return `<figure class="${p ? "" : "senza"}"><img src="${f.thumb}" alt=""><div class="mk ${p ? "" : "end"}">${p ? f.n : ""}</div>
+      <figcaption>${p ? `<b style="font-weight:500">${fOra(p.t ?? f.t)}</b> \xB7 km ${fKm(p.d)} \xB7 ${fM(p.ele)} m<br><span style="color:#76705f">${f.come === "gps" ? "collocata con le coordinate" : f.come === "a mano" ? "collocata a mano" : esc(f.nome)}</span>` : `<b style="font-weight:500;color:#b0552f">${f.t ? "Fuori dalla traccia" : "Senza ora"}</b> \xB7 ${esc(f.nome)}<br><span style="color:#76705f">la collochi sul profilo, nella scheda</span>`}</figcaption></figure>`;
+  }).join("");
+  const sulla = S.foto.filter((f) => f.pos).length;
+  $("#notaFoto").textContent = S.lavori ? `Leggo le foto\u2026 ne mancano ${S.lavori}.` : S.foto.length ? `${sulla} su ${S.foto.length} collocate sulla traccia \xB7 copie ridotte a 2.048 px, gli originali restano dove sono.` : "";
+  $("#apri").disabled = $("#salva").disabled = !S.punti || S.lavori > 0;
+  $("#anteprima").innerHTML = n ? `<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="f it" style="font-size:26px">Anteprima</span><span class="lab">calcolata dalla traccia</span></div>
+    <div style="margin-top:18px">${profiloSVG(90)}</div>
+    <div class="numeri" style="margin-top:22px">
+      <div><div class="lab">Distanza</div><div class="v">${fKm(n.km * 1e3)} <small>km</small></div></div>
+      <div><div class="lab">Dislivello</div><div class="v">+${fM(n.su)} <small>m</small></div></div>
+      <div><div class="lab">In cammino \xB7 totale</div><div class="v">${n.inMoto ? fDur(n.inMoto) : "\u2014"} <small>${n.totale ? "di " + fDur(n.totale) : ""}</small></div></div>
+      <div><div class="lab">Quota massima</div><div class="v">${fM(n.max)} <small>m</small></div></div></div>
+    <p style="font-size:14px;color:#76705f;margin-top:14px;line-height:1.5">Il dislivello conta solo le variazioni oltre 4 m, per non sommare il rumore del GPS. Il tempo in cammino esclude le soste.</p>` : `<div class="f it" style="font-size:26px">Anteprima</div><p style="font-size:15px;color:#76705f;margin-top:12px">Appena carichi la traccia, qui compaiono profilo e numeri.</p>`;
+}
+function geomProfilo() {
+  const P = S.punti, es = S.numeri.quoteLisce, D = P[P.length - 1].d;
+  const vals = es.filter((z) => z !== null);
+  if (!vals.length) return null;
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(20, (hi - lo) * 0.08);
+  const y = (z) => 200 - (z - lo + pad) / (hi - lo + 2 * pad) * 200;
+  const passo = Math.max(1, Math.floor(P.length / 700));
+  let d = "";
+  for (let i = 0; i < P.length; i += passo) if (es[i] !== null) d += (d ? " L" : "M") + (P[i].d / D * 1e3).toFixed(1) + "," + y(es[i]).toFixed(1);
+  const zl = es[es.length - 1] ?? es.findLast?.((z) => z !== null);
+  d += " L1000," + y(zl).toFixed(1);
+  return { d, y, D, primo: y(es.find((z) => z !== null)), ultimo: y(zl) };
+}
+function profiloSVG(h, conFoto = false) {
+  const g = geomProfilo();
+  if (!g) return `<p style="font-size:14px;color:#76705f">La traccia non ha le quote: le prender\xF2 dal modello del terreno.</p>`;
+  const pallini = conFoto ? S.foto.filter((f) => f.pos).map((f) => `<div class="dot btn-dot ${f.id === S.sel ? "sel" : ""}" data-foto="${f.id}" style="left:${(f.pos.d / g.D * 100).toFixed(2)}%;top:${(g.y(S.numeri.quoteLisce[f.pos.i] ?? f.pos.ele) / 2).toFixed(2)}%"></div>`).join("") : "";
+  return `<div class="profilo" id="prof" style="height:${h}px"><svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+    <path d="${g.d} L1000,200 L0,200 Z" fill="#e6dccb"/><path d="${g.d}" fill="none" stroke="#2b2a26" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+    <div class="dot end" style="left:0%;top:${(g.primo / 2).toFixed(2)}%"></div><div class="dot end" style="left:100%;top:${(g.ultimo / 2).toFixed(2)}%"></div>${pallini}</div>`;
+}
+function asseKm() {
+  const D = S.punti[S.punti.length - 1].d / 1e3, passo = D > 30 ? 10 : D > 12 ? 3 : D > 6 ? 2 : 1;
+  let s = "";
+  for (let k = 0; k < D - passo * 0.4; k += passo) s += `<span class="lab" style="left:${(k / D * 100).toFixed(2)}%;transform:translateX(${k ? "-50%" : "0"})">${k}</span>`;
+  return s + `<span class="lab" style="left:100%;transform:translateX(-100%)">${fKm(D * 1e3)} km</span>`;
+}
+var meteoIcona = (c) => {
+  const sole = '<circle cx="10" cy="9" r="4.5" stroke="#c48a2c"/><path d="M10 1v2M2 9h2M4 3l1.4 1.4M16 3l-1.4 1.4" stroke="#c48a2c"/>';
+  const nube = '<path d="M12 23h13a4.5 4.5 0 000-9 6.5 6.5 0 00-12-1 4.5 4.5 0 00-1 10z" fill="#f4eee3"/>';
+  const pioggia = '<path d="M14 25l-1 3M19 25l-1 3M24 25l-1 3" stroke="#5b6b7a"/>';
+  return `<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#2b2a26" stroke-width="1.3">${c <= 1 ? sole : c === 2 ? sole + nube : c === 3 || c === 45 || c === 48 ? nube : nube + pioggia}</svg>`;
+};
+function vistaScheda() {
+  if (!S.punti) return vistaNuova();
+  collocaFoto(S.foto, S.punti);
+  const sulla = ordina(S.foto);
+  if (!S.sel || !sulla.find((f) => f.id === S.sel)) S.sel = sulla[0]?.id || null;
+  const n = S.numeri, ps = persone(), dif = { T: "T, turistico", E: "E, escursionistico", EE: "EE, per escursionisti esperti", EEA: "EEA, attrezzato" }[S.diff];
+  app.innerHTML = `
+  <section class="banda" id="banda">${nav("scheda", true)}<div id="bandaFoto"></div></section>
+  <section class="intro"><div>
+      <div class="lab" style="font-size:14px">${n.inizio ? fData(n.inizio) : ""}${ps.length ? ` &nbsp;\xB7&nbsp; con ${esc(ps.join(" e "))}` : ""} &nbsp;\xB7&nbsp; ${dif}</div>
+      <h1>${esc(titolo())}</h1>
+      ${S.note.trim() ? `<div class="libro"><div class="lab" style="padding-top:5px;line-height:1.45">dal libro<br>di vetta</div><p>${esc(S.note.trim())}</p></div>` : ""}
+    </div><div style="padding-top:6px">
+      <div class="numeri" id="numeri"></div>
+      <div class="meteo" id="meteo"><span class="lab">Cerco il meteo di quel giorno\u2026</span></div>
+  </div></section>
+  <section class="giornata"><div>
+      <div class="f it" style="font-size:26px;margin-bottom:10px">La giornata</div>
+      <div class="cronologia" id="cronologia"></div>
+      <div style="margin-top:36px;padding-top:16px;border-top:1px solid var(--rule)"><div class="lab">Chi c\u2019era, e cosa ha lasciato</div>
+        <div class="persone">${personeScheda(ps)}</div></div>
+      <div id="compagnia"></div>
+    </div><div>
+      <figure class="figura" id="figura"><div class="eti">Il giro sul terreno \xB7 <span style="color:#76705f">trascina per ruotare</span></div>
+        <div class="tasti"><button data-v="3d" class="att">3D</button><button data-v="alto">Dall\u2019alto</button><button data-v="pieno">Tutto schermo</button></div>
+        <div class="attesa" id="attesa">Scarico le quote del terreno\u2026</div>
+        <div class="credit">Quote: Terrain Tiles (AWS Open Data \xB7 SRTM, EU-DEM e altre fonti)</div></figure>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:22px"><span class="f it" style="font-size:19px">Profilo</span><span class="lab" id="notaProf">passa sopra per leggere quota e ora \xB7 i punti sono le foto</span></div>
+      <div style="margin-top:10px" id="profBox"></div>
+      <div class="assekm" id="asse"></div>
+      <div id="dacollocare"></div>
+  </div></section>
+  ${S.esempio ? piede("Gita di esempio: luoghi, foto e numeri sono inventati. Le didascalie che scrivi qui non vengono salvate.") : piede(`<span id="statoScheda"></span> \xB7 <button data-vai="modifica" style="text-decoration:underline">Modifica la gita</button>${S.id ? ' \xB7 <button id="elimina" style="text-decoration:underline;color:#8a2a10">Elimina dal diario</button>' : ""}`)}`;
+  statoScheda();
+  const el = $("#elimina");
+  if (el) el.onclick = elimina;
+  disegnaNumeri();
+  disegnaFotoScheda();
+  disegnaCompagnia();
+  avviaTerreno();
+  avviaMeteo();
+  $("#figura .tasti").onclick = (e) => {
+    const b = e.target.closest("[data-v]");
+    if (!b || !S.terreno) return;
+    if (b.dataset.v === "pieno") {
+      $("#figura").requestFullscreen?.();
+      return;
+    }
+    S.terreno.inquadra(b.dataset.v);
+    [...$("#figura .tasti").children].forEach((x) => x.classList.toggle("att", x === b));
+  };
+}
+function disegnaNumeri() {
+  const n = S.numeri;
+  $("#numeri").innerHTML = `
+    <div><div class="lab">Distanza</div><div class="v">${fKm(n.km * 1e3)} <small>km</small></div></div>
+    <div><div class="lab">Dislivello</div><div class="v">+${fM(n.su)} <small>m</small></div></div>
+    <div><div class="lab">In cammino \xB7 totale</div><div class="v">${n.inMoto ? fDur(n.inMoto) : "\u2014"} <small>${n.totale ? "di " + fDur(n.totale) : ""}</small></div></div>
+    <div><div class="lab">Vetta \xB7 ritmo in salita</div><div class="v">${fM(n.max)} <small>m${n.ritmoSalita ? " \xB7 " + fM(n.ritmoSalita) + " m/h" : ""}</small></div></div>`;
+}
+function disegnaFotoScheda() {
+  const sulla = S.foto.filter((f2) => f2.pos).sort((a, b) => a.n - b.n);
+  const f = sulla.find((x) => x.id === S.sel);
+  const cop = S.copertina || sulla[0]?.id;
+  $("#bandaFoto").innerHTML = f ? `<img id="bandaImg" src="${f.url || f.thumb}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="velo"></div>
+    <div class="didasc"><div class="meta">Fotografia ${f.n} di ${sulla.length} \xB7 ${fOra(f.pos.t ?? f.t)} \xB7 ${fM(f.pos.ele)} m \xB7 km ${fKm(f.pos.d)}${f.chi && f.chi !== "te" ? ` \xB7 di ${esc(f.chi)}` : ""} &nbsp;\xB7&nbsp; ${f.id === cop ? "<span>copertina della gita</span>" : '<button id="copertina" style="text-decoration:underline">metti in copertina</button>'}</div>
+      <p contenteditable="true" id="didascalia">${esc(f.didascalia)}</p></div>
+    <div class="miniature">${sulla.map((x) => `<button data-foto="${x.id}" class="${x.id === S.sel ? "sel" : ""}"><img src="${x.thumb}" alt=""></button>`).join("")}</div>` : `<div class="vuota" style="position:absolute;inset:0"><div style="text-align:center"><div class="f it" style="font-size:34px">Nessuna foto sulla traccia</div><p style="margin-top:10px;opacity:.8">Aggiungile da Nuova gita: trovano da sole il loro posto.</p></div></div><div class="velo"></div>`;
+  const dd = $("#didascalia");
+  if (dd) dd.oninput = () => {
+    f.didascalia = dd.textContent.trim();
+    const r = $(`.riga[data-foto="${f.id}"] .tit`);
+    if (r) r.firstChild.textContent = breve(f.didascalia) || "Foto " + f.n;
+    salvaPiuTardi();
+  };
+  const cb = $("#copertina");
+  if (cb) cb.onclick = () => {
+    S.copertina = f.id;
+    disegnaFotoScheda();
+    salvaPiuTardi();
+  };
+  const grande = (x) => {
+    if (x && !x.url && x.refG) fonte().immagine(x.refG).then((u) => {
+      x.url = u;
+      const im = $("#bandaImg");
+      if (im && S.sel === x.id) im.src = u;
+    });
+  };
+  if (f) {
+    grande(f);
+    const i = sulla.indexOf(f);
+    grande(sulla[i + 1]);
+    grande(sulla[i - 1]);
+  }
+  const P = S.punti, n = S.numeri;
+  const righe = [
+    { ora: n.inizio, tit: "Partenza", q: P[0].ele, fine: true },
+    ...sulla.map((x) => ({ id: x.id, ora: x.pos.t ?? x.t, tit: (breve(x.didascalia) || "Foto " + x.n) + (x.chi && x.chi !== "te" ? " \xB7 di " + x.chi : ""), q: x.pos.ele, n: x.n, conDid: !!x.didascalia })),
+    { ora: n.fine, tit: "Arrivo", q: P[P.length - 1].ele, fine: true }
+  ];
+  $("#cronologia").innerHTML = righe.map((r) => `<button class="riga ${r.id === S.sel ? "sel" : ""}" ${r.id ? `data-foto="${r.id}"` : ""}>
+    <span class="ora">${fOra(r.ora)}</span><span style="position:relative;width:18px;height:18px"><span class="dot ${r.fine ? "end" : r.id === S.sel ? "sel" : ""}" style="left:50%;top:50%"></span></span>
+    <span class="tit">${esc(r.tit)}${r.n && r.conDid ? ` <span style="font:12px 'Work Sans';color:#76705f">\xB7 foto ${r.n}</span>` : ""}</span><span class="q">${r.q !== null && r.q !== void 0 ? fM(r.q) + " m" : ""}</span></button>`).join("");
+  $("#profBox").innerHTML = profiloSVG(96, true);
+  $("#asse").innerHTML = asseKm();
+  agganciaProfilo();
+  const senza = S.foto.filter((x) => !x.pos);
+  $("#dacollocare").innerHTML = senza.length ? `<div class="dacollocare"><div class="lab">Da collocare \xB7 ${S.attesa ? "ora clicca sul profilo nel punto giusto" : "scegli una foto, poi clicca sul profilo"}</div>
+    <div class="lista">${senza.map((x) => `<button data-attesa="${x.id}" class="${S.attesa === x.id ? "att" : ""}"><img src="${x.thumb}" alt=""><span>${x.t ? "scattata alle " + fOra(x.t) : "senza ora"} \xB7 ${esc(x.nome)}</span></button>`).join("")}</div></div>` : "";
+  if (S.terreno?.suolo) segniTerreno();
+}
+document.addEventListener("click", (e) => {
+  if (S.vista !== "scheda") return;
+  const a = e.target.closest("[data-attesa]");
+  if (a) {
+    S.attesa = S.attesa === a.dataset.attesa ? null : a.dataset.attesa;
+    disegnaFotoScheda();
+    return;
+  }
+  const b = e.target.closest("[data-foto]");
+  if (b && !e.target.closest("#didascalia")) seleziona(b.dataset.foto);
+});
+document.addEventListener("keydown", (e) => {
+  if (S.vista !== "scheda" || e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const sulla = S.foto.filter((f) => f.pos).sort((a, b) => a.n - b.n), i = sulla.findIndex((f) => f.id === S.sel);
+  if (e.key === "ArrowRight" && i < sulla.length - 1) seleziona(sulla[i + 1].id);
+  if (e.key === "ArrowLeft" && i > 0) seleziona(sulla[i - 1].id);
+});
+function seleziona(id) {
+  S.sel = id;
+  disegnaFotoScheda();
+}
+function agganciaProfilo() {
+  const box = $("#prof");
+  if (!box) return;
+  const cur = document.createElement("div");
+  cur.className = "cursore nascosto";
+  const tip = document.createElement("div");
+  tip.className = "tip nascosto";
+  box.append(cur, tip);
+  const D = S.punti[S.punti.length - 1].d;
+  const alPunto = (e) => {
+    const r = box.getBoundingClientRect();
+    const fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    return { fx, p: puntoAllaDistanza(S.punti, fx * D) };
+  };
+  box.onmousemove = (e) => {
+    if (e.target.closest("[data-foto]")) return;
+    const { fx, p } = alPunto(e);
+    cur.style.left = tip.style.left = fx * 100 + "%";
+    cur.classList.remove("nascosto");
+    tip.classList.remove("nascosto");
+    tip.textContent = `km ${fKm(p.d)} \xB7 ${fM(p.ele)} m${p.t ? " \xB7 " + fOra(p.t) : ""}`;
+    S.terreno?.cursore?.(p.lat, p.lon);
+  };
+  box.onmouseleave = () => {
+    cur.classList.add("nascosto");
+    tip.classList.add("nascosto");
+    S.terreno?.cursore?.(null);
+  };
+  box.onclick = (e) => {
+    if (!S.attesa) return;
+    const f = S.foto.find((x) => x.id === S.attesa);
+    const { p } = alPunto(e);
+    collocaAMano(f, S.punti, p.d);
+    S.attesa = null;
+    ordina(S.foto);
+    S.sel = f.id;
+    disegnaFotoScheda();
+    salvaPiuTardi();
+  };
+}
+async function avviaTerreno() {
+  const fig = $("#figura");
+  const t = new Terreno(fig, { dem: S.dem || CFG.dem, onSeleziona: seleziona });
+  t.cursore = (lat, lon) => {
+    if (!t.suolo) return;
+    let c = t.segni.find((s) => s.cursore);
+    if (lat === null) {
+      if (c) c.el.style.visibility = "hidden";
+      return;
+    }
+    if (!c) {
+      t.segni.push(c = { cursore: true, el: Object.assign(document.createElement("div"), { className: "mk cur" }) });
+      t.strato.appendChild(c.el);
+    }
+    c.el.style.visibility = "";
+    c.p = t.mondo(lat, lon, 10);
+  };
+  S.terreno = t;
+  try {
+    await t.carica(S.punti);
+    $("#attesa")?.remove();
+    if (S.numeri.max === null) {
+      S.punti.forEach((p) => {
+        const [x, y] = t.pxDi(p.lat, p.lon);
+        p.ele = t.quotaPx(x, y);
+      });
+      S.numeri = calcolaNumeri(S.punti);
+      disegnaNumeri();
+      $("#notaProf").textContent = "quote prese dal modello del terreno";
+    }
+    const carta = S.carta || CFG.carta;
+    if (carta) {
+      try {
+        t.impostaCarta(await (await fetch(carta)).json());
+        $("#figura .credit").textContent = S.esempio ? "Terreno, boschi, sentieri e nomi inventati per l\u2019esempio" : "Quote: Terrain Tiles \xB7 Strati: dati di prova inventati (poi \xA9 OpenStreetMap)";
+      } catch (e) {
+        console.warn(e);
+      }
+    } else if (S.dem && S.esempio) $("#figura .credit").textContent = "Terreno inventato per l\u2019esempio";
+    segniTerreno();
+  } catch (e) {
+    const a = $("#attesa");
+    if (a) a.innerHTML = `<div style="text-align:center;max-width:460px"><div class="f" style="font-size:22px">Il terreno non \xE8 arrivato</div><p style="margin-top:8px;font-size:14px">${esc(e.message)}</p></div>`;
+  }
+}
+function segniTerreno() {
+  const t = S.terreno, P = S.punti, sulla = S.foto.filter((f) => f.pos).sort((a, b) => a.n - b.n);
+  const chiuso = P.length > 1 && Math.hypot(P[0].lat - P[P.length - 1].lat, (P[0].lon - P[P.length - 1].lon) * 0.7) < 15e-4;
+  const lista = [{ lat: P[0].lat, lon: P[0].lon, classe: "end" }];
+  if (!chiuso) lista.push({ lat: P[P.length - 1].lat, lon: P[P.length - 1].lon, classe: "end" });
+  for (const f of sulla) lista.push({
+    id: f.id,
+    lat: f.pos.lat,
+    lon: f.pos.lon,
+    testo: f.n,
+    classe: f.id === S.sel ? "sel" : "",
+    etichetta: f.id === S.sel ? `${esc(breve(f.didascalia) || "Foto " + f.n)} <small>${fM(f.pos.ele)} m</small>` : ""
+  });
+  const fmtQ = (q) => q ? ` <small>${fM(q)}</small>` : "";
+  const dentro = (p) => {
+    const [px, py] = t.pxDi(p.lat, p.lon), mx = (t.x1 - t.x0) * 0.04, my = (t.y1 - t.y0) * 0.04;
+    return px > t.x0 + mx && px < t.x1 - mx && py > t.y0 + my && py < t.y1 - my;
+  };
+  for (const p of (t.carta?.punti || []).filter(dentro)) lista.push({
+    lat: p.lat,
+    lon: p.lon,
+    classe: p.tipo,
+    sopra: p.tipo === "cima" ? 4 : 2,
+    html: p.tipo === "cima" ? `<i class="sim"></i>${esc(p.nome)}${fmtQ(p.quota)}` : p.tipo === "lago" ? esc(p.nome) : `<i class="sim"></i>${esc(p.nome)}${fmtQ(p.quota)}`
+  });
+  t.impostaSegni(lista);
+  for (const s of t.segni) if (s.id) s.classeBase = "";
+}
+async function avviaMeteo() {
+  const box = () => $("#meteo");
+  if (!S.numeri.inizio) {
+    box().innerHTML = '<span class="lab">Senza l\u2019ora nella traccia non posso cercare il meteo.</span>';
+    return;
+  }
+  try {
+    if (!S.meteo) {
+      const P = S.punti, m = P[Math.floor(P.length / 2)];
+      S.meteo = await meteoDellaGita(m.lat, m.lon, S.numeri.inizio, S.numeri.fine);
+      if (S.meteo) salvaPiuTardi();
+    }
+    const w = S.meteo;
+    if (!box()) return;
+    box().innerHTML = w ? `${meteoIcona(w.codice)}<span>${w.testo[0].toUpperCase() + w.testo.slice(1)} \xB7 da ${w.tmin}\xB0 a ${w.tmax}\xB0 \xB7 ${w.vento}<br><span class="lab">${w.fonte}${S.esempio ? "" : ", Open-Meteo"}</span></span>` : '<span class="lab">Meteo non disponibile per quel giorno.</span>';
+  } catch (e) {
+    if (box()) box().innerHTML = '<span class="lab">Meteo non raggiungibile in questo momento.</span>';
+  }
+}
+function profiloBreve(n = 60) {
+  const P = S.punti, es = S.numeri.quoteLisce, D = P[P.length - 1].d, out = [];
+  let j = 0;
+  for (let k = 0; k < n; k++) {
+    const d = D * k / (n - 1);
+    while (j < P.length - 1 && P[j + 1].d <= d) j++;
+    out.push(es[j] === null ? null : Math.round(es[j]));
+  }
+  return out;
+}
+function costruisciMeta(id = S.id) {
+  const n = S.numeri, sulla = S.foto.filter((f) => f.pos).sort((a, b) => a.n - b.n);
+  const cop = S.foto.find((f) => f.id === S.copertina && f.refM) || sulla.find((f) => f.refM) || S.foto.find((f) => f.refM);
+  const frase = S.note.trim().split(/(?<=[.!?])\s/)[0] || "";
+  return {
+    v: 1,
+    id,
+    titolo: titolo(),
+    con: S.con,
+    note: S.note,
+    diff: S.diff,
+    nomeFile: S.nomeFile,
+    inizio: n.inizio,
+    fine: n.fine,
+    meteo: S.meteo,
+    copertina: cop ? cop.id : null,
+    numeri: { km: n.km, su: Math.round(n.su), giu: Math.round(n.giu), max: n.max, min: n.min, totale: n.totale, inMoto: n.inMoto, ritmoSalita: n.ritmoSalita },
+    foto: S.foto.filter((f) => f.refG).map((f) => ({
+      id: f.id,
+      nome: f.nome,
+      t: f.t,
+      fuso: f.fuso,
+      latFoto: f.latFoto,
+      lonFoto: f.lonFoto,
+      didascalia: f.didascalia,
+      chi: f.chi,
+      come: f.come === "a mano" ? "a mano" : null,
+      d: f.come === "a mano" && f.pos ? f.pos.d : null,
+      refG: f.refG,
+      refM: f.refM,
+      w: f.w,
+      h: f.h
+    })),
+    riassunto: {
+      titolo: titolo(),
+      inizio: n.inizio,
+      km: n.km,
+      su: Math.round(n.su),
+      inMoto: n.inMoto,
+      totale: n.totale,
+      max: n.max,
+      con: S.con,
+      diff: S.diff,
+      nota: frase.length > 160 ? frase.slice(0, 157) + "\u2026" : frase,
+      nFoto: S.foto.length,
+      copertina: cop ? { g: cop.refG, m: cop.refM } : null,
+      profilo: profiloBreve()
+    },
+    salvata: Date.now()
+  };
+}
+var salvando = null;
+async function salva() {
+  if (salvando) return salvando;
+  const stato = (t) => {
+    const e = $("#statoSalva") || $("#statoScheda");
+    if (e) e.textContent = t;
+  };
+  salvando = (async () => {
+    try {
+      const nuove = S.foto.filter((f) => !f.refG && f.blob);
+      stato(nuove.length ? `Salvo la gita e ${nuove.length} foto\u2026` : "Salvo\u2026");
+      const id = await archivio.salva(
+        (id2) => costruisciMeta(id2 ?? S.id),
+        !S.id || S.gpxCambiato ? S.gpxTesto : null,
+        nuove,
+        (i, n) => stato(`Salvo le foto\u2026 ${i + 1} di ${n}`)
+      );
+      S.id = id;
+      S.gpxCambiato = false;
+      S.salvataAlle = Date.now();
+      S.diario = null;
+      if (S.compagnia && !S.codice && archivio.apriCompagnia) {
+        stato("Apro la gita in compagnia\u2026");
+        S.codice = await archivio.apriCompagnia(id);
+      }
+      stato(`Salvata ${archivio.dove === "Drive" ? "nel Drive" : "in questo browser"} alle ${fOra(S.salvataAlle)}`);
+      return true;
+    } catch (e) {
+      stato("Non sono riuscito a salvare: " + e.message);
+      return false;
+    } finally {
+      salvando = null;
+    }
+  })();
+  return salvando;
+}
+var timerSalva = null;
+function salvaPiuTardi() {
+  if (S.esempio) return;
+  if (!S.id) {
+    statoScheda();
+    return;
+  }
+  clearTimeout(timerSalva);
+  timerSalva = setTimeout(() => salva().then(statoScheda), 1200);
+}
+function statoScheda() {
+  if (S.esempio) return;
+  const e = $("#statoScheda");
+  if (!e) return;
+  if (!S.id) {
+    e.innerHTML = 'Non ancora salvata \xB7 <button id="salvaOra" style="text-decoration:underline;color:#b0552f">Salva nel diario</button>';
+    $("#salvaOra").onclick = () => salva().then((ok) => ok && vistaScheda());
+  } else e.textContent = S.salvataAlle ? `Salvata ${archivio.dove === "Drive" ? "nel Drive" : "in questo browser"} alle ${fOra(S.salvataAlle)}` : `Salvata ${archivio.dove === "Drive" ? "nel Drive" : "in questo browser"}`;
+}
+async function elimina() {
+  if (!S.id || !confirm(`Eliminare \xAB${titolo()}\xBB dal diario?${archivio.dove === "Drive" ? " La cartella finisce nel cestino del Drive." : ""}`)) return;
+  try {
+    await archivio.elimina(S.id);
+    Object.assign(S, nuovaGitaVuota());
+    S.diario = null;
+    vai("diario");
+  } catch (e) {
+    alert("Non sono riuscito a eliminarla: " + e.message);
+  }
+}
+async function apriGita(id, esempio = false) {
+  const e = $("#dElenco");
+  if (e) e.insertAdjacentHTML("afterbegin", '<p class="caricamento">Apro la gita\u2026</p>');
+  const sorgente = esempio ? archivioEsempio : archivio;
+  try {
+    const { meta, gpx, ospiti = [], codice = null } = await sorgente.leggi(id);
+    const g = leggiGPX(gpx);
+    Object.assign(S, nuovaGitaVuota(), {
+      id: meta.id || id,
+      gpx: g,
+      gpxTesto: gpx,
+      punti: g.punti,
+      numeri: calcolaNumeri(g.punti),
+      nomeFile: meta.nomeFile || "traccia.gpx",
+      titolo: meta.titolo || "",
+      con: meta.con || "",
+      note: meta.note || "",
+      diff: meta.diff || "E",
+      meteo: meta.meteo || null,
+      copertina: meta.copertina || null,
+      sel: meta.copertina || null,
+      codice,
+      esempio,
+      dem: esempio && meta.dem ? ESEMPIO + meta.dem : null,
+      carta: esempio && meta.carta ? ESEMPIO + meta.carta : null,
+      foto: (meta.foto || []).map((f) => ({ ...f, url: null, thumb: null, pos: null }))
+    });
+    if (esempio) S.id = null;
+    for (const o of ospiti) if (!S.foto.some((f) => f.id === o.id))
+      S.foto.push({
+        id: o.id,
+        nome: o.nome,
+        t: o.t,
+        fuso: o.fuso,
+        latFoto: o.latFoto,
+        lonFoto: o.lonFoto,
+        didascalia: "",
+        chi: o.autore,
+        come: null,
+        d: null,
+        refG: o.refG,
+        refM: o.refM,
+        w: o.w,
+        h: o.h,
+        url: null,
+        thumb: null,
+        pos: null,
+        nuova: true
+      });
+    for (const f of S.foto) if (f.come === "a mano" && f.d !== null) collocaAMano(f, S.punti, f.d);
+    await Promise.all(S.foto.map(async (f) => {
+      f.thumb = await sorgente.immagine(f.refM);
+    }));
+    vai("scheda");
+    if (!esempio && S.foto.some((f) => f.nuova)) salvaPiuTardi();
+  } catch (err) {
+    const p = $("#dElenco .caricamento");
+    if (p) p.textContent = "Non riesco ad aprire la gita: " + err.message;
+  }
+}
+var MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+var annoDi = (g) => g.inizio ? new Date(g.inizio).getFullYear() : "senza data";
+function sparkline(q, w, h) {
+  const v = (q || []).filter((x) => x !== null);
+  if (v.length < 2) return "";
+  const lo = Math.min(...v), hi = Math.max(...v), r = Math.max(hi - lo, 1);
+  const pts = q.map((z, i) => z === null ? null : [i / (q.length - 1) * w, h - 5 - (h - 12) * (z - lo) / r]).filter(Boolean);
+  const d = "M" + pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L");
+  const [a, b] = [pts[0], pts[pts.length - 1]];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;overflow:visible;max-width:100%"><path d="${d} L${w},${h} L0,${h}Z" fill="#e6dccb"/><path d="${d}" fill="none" stroke="#2b2a26" stroke-width="1.3"/>
+    <circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="#f4eee3" stroke="#b0552f" stroke-width="2"/><circle cx="${b[0]}" cy="${b[1]}" r="4.5" fill="#f4eee3" stroke="#b0552f" stroke-width="2"/></svg>`;
+}
+async function vistaDiario() {
+  app.innerHTML = `
+  <section class="banda diario" id="dBanda">${nav("diario", true)}<div id="dImg" class="vuota" style="position:absolute;inset:0"></div><div class="velo"></div>
+    <div class="dtit"><h1>Diario</h1><p id="dSotto"></p></div><div class="dnum" id="dNum"></div></section>
+  <div class="dbarra"><span class="anni" id="anni"></span><span class="lab">Le gite sono salvate ${archivio.dove === "Drive" ? "nel tuo Google Drive" : "in questo browser"}</span>
+    <span style="margin-left:auto"><button class="btn pri" data-vai="nuova">Nuova gita</button></span></div>
+  <div id="dElenco"><p class="caricamento">Apro il diario\u2026</p></div>
+  ${piede("Versione di prova \xB7 passo 2")}`;
+  try {
+    if (!S.diario) S.diario = await archivio.elenco();
+  } catch (e) {
+    $("#dElenco").innerHTML = `<p class="caricamento">Non riesco a leggere il diario: ${esc(e.message)}</p>`;
+    return;
+  }
+  S.diario.sort((a, b) => (b.inizio || 0) - (a.inizio || 0));
+  if (!S.diario.length) {
+    $("#dSotto").textContent = "Ancora nessuna gita.";
+    $("#dElenco").innerHTML = `<div class="dvuoto"><div class="f it">Il diario \xE8 ancora vuoto.</div><p>Trascina in Nuova gita la traccia di una camminata e le sue foto: diventa la prima pagina. Intanto puoi sfogliare una gita di esempio.</p><button class="btn pri" data-vai="nuova">Nuova gita</button></div><div id="dEsempio"></div>`;
+    mostraEsempio($("#dEsempio"));
+    return;
+  }
+  const anni = [...new Set(S.diario.map(annoDi))];
+  if (!anni.includes(S.anno)) S.anno = anni[0];
+  disegnaDiario(anni);
+}
+function disegnaDiario(anni) {
+  const lista = S.diario.filter((g) => annoDi(g) === S.anno);
+  $("#anni").innerHTML = anni.map((a) => `<button data-anno="${a}" class="${a === S.anno ? "att" : ""}">${a}</button>`).join("");
+  $("#anni").onclick = (e) => {
+    const b = e.target.closest("[data-anno]");
+    if (!b) return;
+    S.anno = isNaN(+b.dataset.anno) ? b.dataset.anno : +b.dataset.anno;
+    disegnaDiario(anni);
+  };
+  const km = lista.reduce((s, g) => s + (g.km || 0), 0), su = lista.reduce((s, g) => s + (g.su || 0), 0), ore = lista.reduce((s, g) => s + (g.inMoto || g.totale || 0), 0) / 3600;
+  $("#dSotto").textContent = lista.length === 1 ? "Una gita, per ora." : `${lista.length} gite${typeof S.anno === "number" ? " nel " + S.anno : ""}.`;
+  const num = (l, v, u = "") => `<div><div class="lab" style="color:rgba(246,241,231,.82)">${l}</div><div class="v" style="color:#fff;font-size:34px">${v} <small style="color:rgba(246,241,231,.8)">${u}</small></div></div>`;
+  $("#dNum").innerHTML = num("Gite", lista.length) + num("In cammino", fKm(km * 1e3), "km") + num("Saliti", "+" + fM(su), "m") + num("Ore sui sentieri", it(Math.round(ore)));
+  const prima = lista.find((g) => g.copertina);
+  const dImg = $("#dImg");
+  if (prima) archivio.immagine(prima.copertina.m).then((u) => {
+    if (!u) return;
+    dImg.className = "";
+    dImg.innerHTML = `<img src="${u}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
+    archivio.immagine(prima.copertina.g).then((g) => {
+      const im = dImg.querySelector("img");
+      if (g && im) im.src = g;
+    });
+  });
+  const perMese = /* @__PURE__ */ new Map();
+  for (const g of lista) {
+    const k = g.inizio ? new Date(g.inizio).getMonth() : -1;
+    if (!perMese.has(k)) perMese.set(k, []);
+    perMese.get(k).push(g);
+  }
+  let html = "", m = 0;
+  for (const [k, gite] of perMese) {
+    html += `<section class="mese"><div class="mtit"><h2 class="f it">${k >= 0 ? MESI[k] : "Senza data"}</h2><span class="lab">${gite.length === 1 ? "1 gita" : gite.length + " gite"}</span></div>`;
+    gite.forEach((g, i) => {
+      html += i === 0 ? schedaGrande(g) : schedaPiccola(g, (m + i) % 2 === 1);
+    });
+    html += "</section>";
+    m++;
+  }
+  $("#dElenco").innerHTML = html + '<div class="esempio-link"><button id="vediEsempio" class="lnk" style="color:#2f4a3b">Guarda la gita di esempio</button></div>';
+  $("#vediEsempio").onclick = () => apriGita("esempio", true);
+  $("#dElenco").onclick = (e) => {
+    const c = e.target.closest("[data-gita]");
+    if (c) apriGita(c.dataset.gita);
+  };
+  $("#dElenco").querySelectorAll("img[data-m]").forEach((im) => {
+    archivio.immagine(im.dataset.m).then((u) => {
+      if (u) im.src = u;
+    });
+    if (im.dataset.g) archivio.immagine(im.dataset.g).then((u) => {
+      if (u) im.src = u;
+    });
+  });
+}
+var quando = (g) => g.inizio ? fData(g.inizio) : "Senza data";
+var conChi = (g) => {
+  const p = (g.con || "").split(/,| e /).map((x) => x.trim()).filter(Boolean);
+  return p.length ? "con " + p.join(" e ") : "da solo";
+};
+var tempo = (g) => g.inMoto ? fDur(g.inMoto) : g.totale ? fDur(g.totale) : "\u2014";
+var copImg = (g, grande) => g.copertina ? `<img data-m="${g.copertina.m}" ${grande ? `data-g="${g.copertina.g}"` : ""} alt="">` : `<div class="nocop">${sparkline(g.profilo, 600, 150)}<span class="lab">nessuna foto \xB7 il profilo della gita</span></div>`;
+function schedaGrande(g) {
+  return `<article class="gg" data-gita="${g.id}"><div class="cop">${copImg(g, true)}${g.nFoto ? `<span class="nf">${g.nFoto} foto${g.codice ? " \xB7 in compagnia" : ""}</span>` : ""}</div>
+    <div><div class="lab" style="font-size:14px">${quando(g)} \xB7 ${esc(conChi(g))}</div><h3>${esc(g.titolo)}</h3>
+      ${g.nota ? `<p class="f it nota">\xAB${esc(g.nota)}\xBB</p>` : ""}
+      <div style="margin-top:22px">${sparkline(g.profilo, 560, 64)}</div>
+      <div class="gnum"><div><div class="lab">Distanza</div><div class="v">${fKm(g.km * 1e3)} <small>km</small></div></div>
+        <div><div class="lab">Dislivello</div><div class="v">+${fM(g.su)} <small>m</small></div></div>
+        <div><div class="lab">In cammino</div><div class="v">${tempo(g)}</div></div>
+        <div><div class="lab">Vetta</div><div class="v">${fM(g.max)} <small>m</small></div></div></div></div></article>`;
+}
+function schedaPiccola(g, rientro) {
+  return `<article class="gp ${rientro ? "rientro" : ""}" data-gita="${g.id}"><div class="cop">${copImg(g, false)}</div>
+    <div><div class="lab" style="font-size:14px">${quando(g)} \xB7 ${esc(conChi(g))}</div><h3>${esc(g.titolo)}</h3>
+      ${g.nota ? `<p class="f it nota">\xAB${esc(g.nota)}\xBB</p>` : ""}
+      <div style="display:flex;align-items:end;gap:28px;margin-top:18px">${sparkline(g.profilo, 240, 46)}
+        <div style="font-size:15px;line-height:1.6;color:#3d3a33">${fKm(g.km * 1e3)} km \xB7 +${fM(g.su)} m<br>${tempo(g)} \xB7 ${fM(g.max)} m \xB7 ${esc(g.diff || "")}</div></div></div></article>`;
+}
+function personeScheda(ps) {
+  const mie = S.foto.filter((f) => !f.chi || f.chi === "te").length;
+  const perAutore = /* @__PURE__ */ new Map();
+  S.foto.filter((f) => f.chi && f.chi !== "te").forEach((f) => perAutore.set(f.chi, (perAutore.get(f.chi) || 0) + 1));
+  const nomi = [.../* @__PURE__ */ new Set([...ps, ...perAutore.keys()])];
+  const io = S.utente ? iniziali(S.utente.nome || S.utente.email) : "Tu";
+  return `<div><span class="av" style="background:#2b2a26">${esc(io)}</span>la traccia${mie ? `, ${mie} foto` : ""}${S.note.trim() ? ", le note" : ""}</div>` + nomi.map((p, i) => {
+    const n = perAutore.get(p) || 0;
+    return `<div><span class="av" style="background:${COLORI[i % 4]}">${esc(iniziali(p))}</span>${esc(p)} \xB7 ${n ? `${n} foto` : S.codice ? "pu\xF2 aggiungere le sue foto con il codice" : "nessuna foto"}</div>`;
+  }).join("");
+}
+var linkCodice = (c) => `${location.origin}${location.pathname}#c=${c}`;
+function disegnaCompagnia() {
+  const box = $("#compagnia");
+  if (!box) return;
+  if (!archivio.apriCompagnia || !S.id || S.esempio) {
+    box.innerHTML = "";
+    return;
+  }
+  if (!S.codice) {
+    box.innerHTML = `<div class="compagnia"><div class="lab">Gita in solitaria</div><p>Solo tu vedi questa gita. Aprila in compagnia per ricevere le foto degli amici.</p>
+      <button class="btn out" id="apriComp">Apri in compagnia</button></div>`;
+    $("#apriComp").onclick = async () => {
+      $("#apriComp").disabled = true;
+      try {
+        S.codice = await archivio.apriCompagnia(S.id);
+        S.diario = null;
+      } catch (e) {
+        alert(e.message);
+      }
+      disegnaCompagnia();
+      $(".persone").innerHTML = personeScheda(persone());
+    };
+    return;
+  }
+  const q = (0, import_qrcode_generator.default)(0, "M");
+  q.addData(linkCodice(S.codice));
+  q.make();
+  box.innerHTML = `<div class="compagnia"><div class="lab">Gita in compagnia \xB7 codice</div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-top:8px">
+      <div><div class="codice">${S.codice}</div><p>Manda il link o fai inquadrare il QR: chi lo apre vede la gita e aggiunge le sue foto, senza accedere. Le trovi qui alla prossima apertura.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="condividi">Condividi il link</button><button class="btn out" id="copia">Copia</button><button class="btn" id="chiudiComp" style="color:#8a2a10">Chiudi il codice</button></div></div>
+      <div class="qr">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div></div></div>`;
+  const link = linkCodice(S.codice);
+  $("#copia").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      $("#copia").textContent = "Copiato";
+    } catch (e) {
+      prompt("Copia il link:", link);
+    }
+  };
+  $("#condividi").onclick = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: titolo(), text: `Aggiungi le tue foto a \xAB${titolo()}\xBB`, url: link });
+      } catch (e) {
+      }
+    } else $("#copia").click();
+  };
+  $("#chiudiComp").onclick = async () => {
+    if (!confirm("Chiudere il codice? Chi ce l\u2019ha non potr\xE0 pi\xF9 aggiungere foto. Quelle gi\xE0 arrivate restano.")) return;
+    try {
+      await archivio.chiudiCompagnia(S.id);
+      S.codice = null;
+      S.compagnia = false;
+      S.diario = null;
+    } catch (e) {
+      alert(e.message);
+    }
+    disegnaCompagnia();
+  };
+}
+function vistaAccesso(messaggio = "") {
+  S.vista = "accesso";
+  fermaTerreno();
+  app.innerHTML = `<section class="ingresso"><div class="velo"></div>
+    <div class="ing-testo"><div class="marchio f it">Libro di vetta</div>
+      <h1>Ogni gita, una storia<br><span class="it">sulla sua montagna.</span></h1>
+      <p>Il diario delle gite in montagna di un piccolo gruppo di amici. Entra con l\u2019account Google che hai comunicato all\u2019amministratore.</p>
+      <div id="gbtn" style="margin-top:26px;min-height:44px"></div>
+      ${messaggio ? `<p class="avviso">${esc(messaggio)}${CONTATTO && /invitati/.test(messaggio) ? ` Scrivi a <a href="mailto:${esc(CONTATTO)}">${esc(CONTATTO)}</a>.` : ""}</p>` : ""}
+      <p style="margin-top:34px"><button class="btn out" id="esempioIngresso" style="color:#f6f1e7;border-color:rgba(246,241,231,.7)">Guarda una gita di esempio</button></p>
+      <p class="nota">Ti hanno mandato il link di una gita? Aprilo direttamente: per aggiungere le tue foto non serve accedere.${CONTATTO ? ` Vuoi entrare anche tu? Scrivi a <a href="mailto:${esc(CONTATTO)}">${esc(CONTATTO)}</a>.` : ""} \xB7 <a href="privacy.html">Informativa</a></p></div></section>`;
+  $("#esempioIngresso").onclick = () => apriGita("esempio", true);
+  if (CFG.tokenProva) {
+    const b = document.createElement("button");
+    b.className = "btn pri";
+    b.textContent = "Accedi (prova)";
+    b.onclick = () => accesso.imposta(CFG.tokenProva);
+    $("#gbtn").append(b);
+  } else accesso.bottone($("#gbtn")).catch((e) => {
+    $("#gbtn").innerHTML = `<p class="avviso">${esc(e.message)}</p>`;
+  });
+}
+async function entra() {
+  try {
+    S.utente = await archivio.chiSono();
+    vai("diario");
+  } catch (e) {
+    S.utente = null;
+    accesso.esci();
+    vistaAccesso(e.message);
+  }
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#tu") || !accesso || !S.utente) return;
+  if (confirm(`Sei entrato come ${S.utente.nome || ""} (${S.utente.email}). Vuoi uscire?`)) {
+    accesso.esci();
+    S.utente = null;
+    Object.assign(S, nuovaGitaVuota());
+    S.diario = null;
+    vistaAccesso();
+  }
+});
+async function vistaOspite(cod) {
+  S.vista = "ospite";
+  fermaTerreno();
+  app.innerHTML = `<section class="banda ospite" id="oBanda"><div class="vuota" style="position:absolute;inset:0" id="oImg"></div><div class="velo"></div>
+    <div class="nav"><span class="marchio">Libro di vetta</span></div><div class="dtit" id="oTit"><p>Apro la gita\u2026</p></div></section><div id="oCorpo"></div>`;
+  let r;
+  try {
+    r = await archivio.ospiteGita(cod);
+  } catch (e) {
+    $("#oTit").innerHTML = `<h1 style="font-size:52px">Codice non valido</h1><p>${esc(e.message)}</p>`;
+    return;
+  }
+  const m = r.meta, ru = m.riassunto || {}, tutte = [...m.foto || [], ...r.ospiti.filter((o) => !(m.foto || []).some((f) => f.id === o.id))];
+  $("#oTit").innerHTML = `<div class="lab" style="color:rgba(246,241,231,.85);font-size:14px">${m.inizio ? fData(m.inizio) : ""} \xB7 una gita di ${esc(r.di || "")}</div>
+    <h1 style="font-size:clamp(44px,4.4vw,78px);margin-top:8px">${esc(m.titolo || "Gita")}</h1>`;
+  const cop = (m.foto || []).find((f) => f.id === m.copertina) || tutte[0];
+  if (cop) archivio.ospiteImmagine(cod, cop.refG).then((u) => {
+    if (u) {
+      $("#oImg").className = "";
+      $("#oImg").innerHTML = `<img src="${u}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
+    }
+  });
+  const nomeSalvato = localStorage.getItem("ldv_nome") || "";
+  $("#oCorpo").innerHTML = `<section class="intro"><div>
+      <h2 class="f" style="font-size:40px;font-weight:500">Aggiungi le tue foto</h2>
+      <p style="font-size:17px;line-height:1.6;color:#4a463d;margin-top:10px;max-width:720px">Arrivano nel diario di ${esc(r.di || "chi ha creato la gita")}, firmate con il tuo nome, e trovano da sole il loro punto sul percorso grazie all\u2019ora di scatto. Vengono ridotte a 2.048 px; gli originali restano a te.</p>
+      <div class="campo" style="max-width:420px"><div class="lab">Il tuo nome</div><input id="oNome" value="${esc(nomeSalvato)}" placeholder="Come ti chiamano gli amici"></div>
+      <div class="caduta" id="oCaduta"><div class="f">Trascina qui le foto della gita</div><p style="font-size:14.5px;color:#4a463d;margin:8px 0 18px">oppure sceglile dal telefono o dal computer</p>
+        <button class="btn out" id="oScegli">Scegli le foto</button><input type="file" id="oFile" multiple accept="image/*" hidden></div>
+      <p id="oStato" style="font-size:15px;color:#4a463d;margin-top:14px"></p>
+    </div><div style="padding-top:6px">
+      <div class="numeri"><div><div class="lab">Distanza</div><div class="v">${ru.km ? fKm(ru.km * 1e3) : "\u2014"} <small>km</small></div></div>
+        <div><div class="lab">Dislivello</div><div class="v">+${fM(ru.su)} <small>m</small></div></div>
+        <div><div class="lab">In cammino</div><div class="v">${ru.inMoto ? fDur(ru.inMoto) : "\u2014"}</div></div>
+        <div><div class="lab">Vetta</div><div class="v">${fM(ru.max)} <small>m</small></div></div></div>
+      <div style="margin-top:20px">${sparkline(ru.profilo, 594, 80)}</div>
+    </div></section>
+    <section style="padding:70px var(--pad) 0"><div class="lab" id="oConta"></div><div class="griglia-foto" id="oGriglia"></div></section>
+    ${piede("Le foto vanno solo a chi ha creato la gita.")}`;
+  const griglia = $("#oGriglia");
+  const aggiungiMini = (ref, testo, primo = false) => {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<img alt=""><figcaption>${testo}</figcaption>`;
+    primo ? griglia.prepend(fig) : griglia.append(fig);
+    if (typeof ref === "string" && ref.startsWith("blob:")) fig.querySelector("img").src = ref;
+    else archivio.ospiteImmagine(cod, ref).then((u) => {
+      if (u) fig.querySelector("img").src = u;
+    });
+  };
+  const conta = (n2) => $("#oConta").textContent = `${n2} foto in questa gita`;
+  let n = tutte.length;
+  conta(n);
+  tutte.forEach((f) => aggiungiMini(f.refM, f.autore ? "di " + esc(f.autore) : f.chi && f.chi !== "te" ? "di " + esc(f.chi) : "di " + esc(r.di || "")));
+  const inp = $("#oFile"), cad = $("#oCaduta");
+  $("#oScegli").onclick = () => inp.click();
+  const carica = async (files) => {
+    const nome = $("#oNome").value.trim();
+    if (!nome) {
+      $("#oStato").textContent = "Scrivi prima il tuo nome.";
+      $("#oNome").focus();
+      return;
+    }
+    localStorage.setItem("ldv_nome", nome);
+    const img = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+    let ok = 0;
+    for (let i = 0; i < img.length; i++) {
+      $("#oStato").textContent = `Invio la foto ${i + 1} di ${img.length}\u2026`;
+      try {
+        const f = await leggiFoto(img[i]);
+        await archivio.ospiteFoto(cod, f, nome);
+        ok++;
+        n++;
+        conta(n);
+        aggiungiMini(f.thumb, "di " + esc(nome) + " \xB7 appena arrivata", true);
+      } catch (e) {
+        $("#oStato").textContent = `${img[i].name}: ${e.message}`;
+        if (e.codice === "CODICE" || e.codice === "PIENA") return;
+      }
+    }
+    $("#oStato").textContent = ok ? `Fatto: ${ok} ${ok === 1 ? "foto inviata" : "foto inviate"}. Grazie!` : $("#oStato").textContent;
+  };
+  inp.onchange = () => {
+    carica([...inp.files]);
+    inp.value = "";
+  };
+  cad.ondragover = (e) => {
+    e.preventDefault();
+    cad.classList.add("sopra");
+  };
+  cad.ondragleave = () => cad.classList.remove("sopra");
+  cad.ondrop = (e) => {
+    e.preventDefault();
+    cad.classList.remove("sopra");
+    carica([...e.dataTransfer.files]);
+  };
+}
+var fMB = (b) => b == null ? "\u2014" : b >= 1e9 ? it(b / 1e9, 1) + " GB" : it(b / 1e6, 0) + " MB";
+var fGiorno = (t) => t ? new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }) : "\u2014";
+async function vistaGestione() {
+  if (S.utente?.ruolo !== "amministratore") return vai("diario");
+  app.innerHTML = `<header class="testata">${nav("gestione", false)}<h1>Gestione</h1><p>Chi entra, quanto spazio resta, quali gite sono aperte agli amici.</p></header>
+    <div id="gCorpo"><p class="caricamento">Leggo lo stato\u2026</p></div>${piede("Cruscotto dell\u2019amministratore")}`;
+  let st;
+  try {
+    st = await archivio.stato();
+  } catch (e) {
+    $("#gCorpo").innerHTML = `<p class="caricamento">${esc(e.message)}</p>`;
+    return;
+  }
+  const perc = st.spazio.usato != null && st.spazio.limite ? Math.min(100, st.spazio.usato / st.spazio.limite * 100) : null;
+  $("#gCorpo").innerHTML = `
+  <section class="gsez"><h2>Spazio nel Drive</h2>
+    ${perc === null ? "<p>Non disponibile.</p>" : `<div class="barra"><span style="width:${perc.toFixed(1)}%"></span></div>
+    <p><b>${fMB(st.spazio.usato)}</b> usati su ${fMB(st.spazio.limite)} \xB7 ${it(perc, 1)}%. Lo spazio dell\u2019account \xE8 condiviso con Gmail e Google Foto.</p>`}</section>
+  <section class="gsez"><h2>Invitati <small>${st.invitati.length}</small></h2>
+    <div class="tab"><div class="tr th"><span>Nome</span><span>Email</span><span>Ruolo</span><span>Gite</span><span>Foto</span><span>Ultima gita</span><span></span></div>
+    ${st.invitati.map((i) => `<div class="tr"><span>${esc(i.nome)}</span><span>${esc(i.email)}</span><span>${i.ruolo === "amministratore" ? "amministratore" : "invitato"}</span><span>${i.gite}</span><span>${i.foto}</span><span>${fGiorno(i.ultima)}</span>
+      <span>${i.email === S.utente.email ? '<span class="lab">sei tu</span>' : `<button class="lnk" data-togli="${esc(i.email)}">togli</button>`}</span></div>`).join("")}</div>
+    <form class="invita" id="invita"><input name="email" type="email" placeholder="email@gmail.com" required><input name="nome" placeholder="Nome (compare sulle foto)">
+      <select name="ruolo"><option value="invitato">invitato</option><option value="amministratore">amministratore</option></select><button class="btn pri">Invita</button></form>
+    <p class="lab" style="margin-top:10px">Chi togli non entra pi\xF9; le sue gite restano nel Drive, in \xAButenti\xBB.</p></section>
+  <section class="gsez"><h2>Gite in compagnia aperte <small>${st.codici.length}</small></h2>
+    ${st.codici.length ? `<div class="tab cod"><div class="tr th"><span>Codice</span><span>Gita</span><span>Di</span><span>Aperta il</span><span>Foto ricevute</span><span></span></div>
+    ${st.codici.map((c) => `<div class="tr"><span class="f">${c.codice}</span><span>${esc(c.titolo || "\u2014")}</span><span>${esc(c.di)}</span><span>${fGiorno(c.creato)}</span><span>${c.foto}</span><span><button class="lnk" data-chiudi="${c.codice}">chiudi</button></span></div>`).join("")}</div>` : "<p>Nessuna.</p>"}</section>
+  <section class="gsez"><h2>Nel Drive</h2><p>Di solito non serve aprirlo. Se ti serve: <a href="${esc(st.foglio)}" target="_blank" rel="noopener">il foglio degli invitati</a> \xB7 versione del servizio ${esc(st.versione)}.</p></section>`;
+  $("#gCorpo").onclick = async (e) => {
+    const t = e.target.closest("[data-togli]"), c = e.target.closest("[data-chiudi]");
+    try {
+      if (t && confirm(`Togliere ${t.dataset.togli}?`)) {
+        await archivio.rimuovi(t.dataset.togli);
+        vistaGestione();
+      }
+      if (c && confirm(`Chiudere il codice ${c.dataset.chiudi}?`)) {
+        await archivio.chiudiCodice(c.dataset.chiudi);
+        vistaGestione();
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  $("#invita").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      await archivio.invita(f.get("email"), f.get("nome"), f.get("ruolo"));
+      vistaGestione();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+}
+var codiceNelLink = () => {
+  const m = /[#&?]c=([A-Za-z0-9]{6,12})/.exec(location.hash + location.search);
+  return m ? m[1].toUpperCase() : null;
+};
+function avvio() {
+  const cod = codiceNelLink();
+  if (cod && archivio.ospiteGita) return vistaOspite(cod);
+  if (accesso) {
+    accesso.allIngresso = entra;
+    accesso.alScadere = () => vistaAccesso("L\u2019accesso \xE8 scaduto: entra di nuovo.");
+    if (accesso.valido()) return entra();
+    return vistaAccesso();
+  }
+  vai("diario");
+}
+window.addEventListener("hashchange", () => {
+  if (codiceNelLink() || S.vista === "ospite") avvio();
+});
+if (CFG.prova) {
+  window.__ldv = { S, accesso, avvio, archivio, profiloBreve, apriGita };
+  if (CFG.prova.file) (async () => {
+    const prendi = async (u) => new File([await (await fetch(u)).blob()], u.split("/").pop(), { type: /\.gpx$/.test(u) ? "application/gpx+xml" : "image/jpeg" });
+    S.vista = "nuova";
+    vistaNuova();
+    await aggiungiFile(await Promise.all(CFG.prova.file.map(prendi)));
+    Object.assign(S, CFG.prova.campi || {});
+    if (CFG.prova.salva) {
+      await salva();
+      vai("diario");
+    } else if (CFG.prova.vista === "scheda") vai("scheda");
+    else vistaNuova();
+  })();
+  else avvio();
+} else avvio();
+async function mostraEsempio(box) {
+  try {
+    const m = await (await fetch(ESEMPIO + "scheda.json")).json();
+    const g = { ...m.riassunto, id: "esempio", titolo: m.titolo };
+    box.innerHTML = `<section class="mese"><div class="mtit"><h2 class="f it">Esempio</h2><span class="lab">luoghi, foto e numeri inventati</span></div>${schedaGrande(g).replace("data-gita=", "data-esempio=")}</section>`;
+    box.querySelectorAll("img[data-m]").forEach((im) => {
+      im.src = ESEMPIO + im.dataset.m;
+      if (im.dataset.g) im.src = ESEMPIO + im.dataset.g;
+    });
+    box.onclick = (e) => {
+      if (e.target.closest("[data-esempio]")) apriGita("esempio", true);
+    };
+  } catch (e) {
+    box.innerHTML = "";
+  }
+}
+</script>
+</body></html>

@@ -1,0 +1,3 @@
+Gita di esempio di Libro di vetta.
+Terreno, foto, boschi, sentieri, nomi e numeri sono inventati: servono solo a mostrare come appare una gita.
+Il tracciato ha coordinate reali in Ossola ma non corrisponde a nessun sentiero vero.
