@@ -215,6 +215,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .esempio-link{padding:60px var(--pad) 0;font-size:15px}
 .ing-testo a{color:#f6f1e7}
+/* --- condivisione --- */
+.gp .cop{position:relative}
+.compagnia .sep{height:1px;background:var(--rule);margin:22px 0 16px}
+.compagnia a{color:var(--terra)}
+.compagnia .fatto{color:var(--bosco)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fbf7ef;border:1px solid #d9cfbd;padding:3px 3px 3px 3px;font-size:15px}
+.chip .av{width:26px;height:26px;font-size:11px}
+.chip button{width:26px;height:26px;color:#8a2a10;font-size:19px;line-height:1}
+.chip button:hover{background:#efe3d3}
+.nessuno{font-size:15px;color:var(--muted);padding:6px 0}
+.scelta{display:block;margin-top:12px;font:400 15px 'Work Sans';height:44px;padding:0 10px;border:1px solid var(--ink);background:#fbf7ef;width:100%;max-width:440px;color:var(--ink)}
+.scelta:disabled{border-color:#cfc4b0;color:var(--muted)}
+.occupato{opacity:.55;pointer-events:none}
+.caduta.piccola{padding:16px 18px;display:flex;align-items:center;gap:16px;margin-top:14px;text-align:left;flex-wrap:wrap}
+.filtro{padding-left:18px;border-left:1px solid var(--rule)}
+#didascalia[contenteditable=false]:empty::before{content:none}
+.filtro:empty{display:none}
 </style>
 <script type="importmap">{
  "imports": {
@@ -2940,7 +2958,7 @@ var ArchivioAPI = class {
   }
   async leggi(id) {
     const r = await this.chiama("leggiGita", { id });
-    return { meta: JSON.parse(r.meta), gpx: r.gpx, ospiti: r.ospiti || [], codice: r.codice };
+    return { meta: JSON.parse(r.meta), gpx: r.gpx, ospiti: r.ospiti || [], codice: r.codice || null, mia: r.mia !== false, di: r.di || null, condivisaCon: r.condivisaCon || [] };
   }
   immagine(ref) {
     if (!ref) return Promise.resolve(null);
@@ -2955,6 +2973,25 @@ var ArchivioAPI = class {
   }
   chiudiCompagnia(id) {
     return this.chiama("chiudiCompagnia", { id });
+  }
+  // condivisione con altri invitati
+  persone() {
+    return this.chiama("persone");
+  }
+  condividi(id, con) {
+    return this.chiama("condividi", { id, con });
+  }
+  lascia(id) {
+    return this.chiama("lasciaGita", { id });
+  }
+  async fotoCondivisa(id, f) {
+    return this.chiama("fotoCondivisa", {
+      id,
+      idFoto: f.id,
+      grande: await comeDataUrl(f.blob),
+      mini: await comeDataUrl(f.blobMini),
+      info: { nome: f.nome, t: f.t, fuso: f.fuso, latFoto: f.latFoto, lonFoto: f.lonFoto, w: f.w, h: f.h }
+    });
   }
   // ospite (con il codice, senza accesso)
   async ospiteGita(cod) {
@@ -3105,9 +3142,12 @@ var nuovaGitaVuota = () => ({
   compagnia: false,
   esempio: false,
   dem: null,
-  carta: null
+  carta: null,
+  mia: true,
+  di: null,
+  condivisaCon: []
 });
-var S = { ...nuovaGitaVuota(), terreno: null, vista: "diario", lavori: 0, diario: null, anno: null, utente: null };
+var S = { ...nuovaGitaVuota(), terreno: null, vista: "diario", lavori: 0, diario: null, anno: null, filtro: "tutte", utente: null, persone: null };
 var $ = (s, r = document) => r.querySelector(s);
 var app = $("#app");
 var it = (n, dec = 0) => n.toLocaleString("it-IT", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: "always" });
@@ -3158,6 +3198,7 @@ function fermaTerreno() {
 function vai(v) {
   fermaTerreno();
   if (v === "accesso") return vistaAccesso();
+  if (v === "modifica" && !S.mia) return;
   if (v === "nuova" && (S.id || S.esempio)) Object.assign(S, nuovaGitaVuota());
   S.vista = v === "modifica" ? "nuova" : v;
   if (S.vista === "scheda") vistaScheda();
@@ -3189,7 +3230,7 @@ function vistaNuova() {
       </div>
       <div class="campo"><div class="lab">Libro di vetta \xB7 le tue righe</div><textarea id="tNote" placeholder="Com\u2019\xE8 andata?">${esc(S.note)}</textarea></div>
       ${archivio.apriCompagnia ? `<label class="interruttore" style="margin-top:30px"><input type="checkbox" id="tComp" ${S.compagnia || S.codice ? "checked" : ""} ${S.codice ? "disabled" : ""}><span class="sw"></span>
-        <span><b>Gita in compagnia</b><br><span style="color:#76705f">${S.codice ? `Aperta con il codice <b>${S.codice}</b>: la chiudi dalla scheda.` : "Dopo il salvataggio ricevi un codice: chi lo apre pu\xF2 aggiungere le sue foto, senza accedere."}</span></span></label>` : ""}
+        <span><b>Gita in compagnia</b><br><span style="color:#76705f">${S.codice ? `Aperta con il codice <b>${S.codice}</b>: la chiudi dalla scheda.` : "Dopo il salvataggio ricevi un link: chi lo apre pu\xF2 aggiungere le sue foto, senza accedere. Con gli altri iscritti la condividi dalla scheda."}</span></span></label>` : ""}
     </section>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="salva" ${S.punti ? "" : "disabled"} style="height:56px;padding:0 30px;font-size:16px">${S.id ? "Salva le modifiche" : "Salva nel diario"}</button>
       <button class="btn out" id="apri" ${S.punti ? "" : "disabled"} style="height:56px">Guarda la scheda senza salvare</button>
@@ -3337,7 +3378,7 @@ function vistaScheda() {
   app.innerHTML = `
   <section class="banda" id="banda">${nav("scheda", true)}<div id="bandaFoto"></div></section>
   <section class="intro"><div>
-      <div class="lab" style="font-size:14px">${n.inizio ? fData(n.inizio) : ""}${ps.length ? ` &nbsp;\xB7&nbsp; con ${esc(ps.join(" e "))}` : ""} &nbsp;\xB7&nbsp; ${dif}</div>
+      <div class="lab" style="font-size:14px">${n.inizio ? fData(n.inizio) : ""}${!S.mia && S.di ? ` &nbsp;\xB7&nbsp; una gita di ${esc(S.di.nome)}` : ""}${ps.length ? ` &nbsp;\xB7&nbsp; con ${esc(ps.join(" e "))}` : ""} &nbsp;\xB7&nbsp; ${dif}</div>
       <h1>${esc(titolo())}</h1>
       ${S.note.trim() ? `<div class="libro"><div class="lab" style="padding-top:5px;line-height:1.45">dal libro<br>di vetta</div><p>${esc(S.note.trim())}</p></div>` : ""}
     </div><div style="padding-top:6px">
@@ -3360,10 +3401,12 @@ function vistaScheda() {
       <div class="assekm" id="asse"></div>
       <div id="dacollocare"></div>
   </div></section>
-  ${S.esempio ? piede("Gita di esempio: luoghi, foto e numeri sono inventati. Le didascalie che scrivi qui non vengono salvate.") : piede(`<span id="statoScheda"></span> \xB7 <button data-vai="modifica" style="text-decoration:underline">Modifica la gita</button>${S.id ? ' \xB7 <button id="elimina" style="text-decoration:underline;color:#8a2a10">Elimina dal diario</button>' : ""}`)}`;
+  ${S.esempio ? piede("Gita di esempio: luoghi, foto e numeri sono inventati. Le didascalie che scrivi qui non vengono salvate.") : !S.mia ? piede(`Condivisa con te da ${esc(S.di?.nome || "")}: la vedi, non la modifichi \xB7 <button id="lascia" style="text-decoration:underline;color:#8a2a10">Togli dal mio diario</button>`) : piede(`<span id="statoScheda"></span> \xB7 <button data-vai="modifica" style="text-decoration:underline">Modifica la gita</button>${S.id ? ' \xB7 <button id="elimina" style="text-decoration:underline;color:#8a2a10">Elimina dal diario</button>' : ""}`)}`;
   statoScheda();
   const el = $("#elimina");
   if (el) el.onclick = elimina;
+  const la = $("#lascia");
+  if (la) la.onclick = lascia;
   disegnaNumeri();
   disegnaFotoScheda();
   disegnaCompagnia();
@@ -3393,8 +3436,8 @@ function disegnaFotoScheda() {
   const f = sulla.find((x) => x.id === S.sel);
   const cop = S.copertina || sulla[0]?.id;
   $("#bandaFoto").innerHTML = f ? `<img id="bandaImg" src="${f.url || f.thumb}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="velo"></div>
-    <div class="didasc"><div class="meta">Fotografia ${f.n} di ${sulla.length} \xB7 ${fOra(f.pos.t ?? f.t)} \xB7 ${fM(f.pos.ele)} m \xB7 km ${fKm(f.pos.d)}${f.chi && f.chi !== "te" ? ` \xB7 di ${esc(f.chi)}` : ""} &nbsp;\xB7&nbsp; ${f.id === cop ? "<span>copertina della gita</span>" : '<button id="copertina" style="text-decoration:underline">metti in copertina</button>'}</div>
-      <p contenteditable="true" id="didascalia">${esc(f.didascalia)}</p></div>
+    <div class="didasc"><div class="meta">Fotografia ${f.n} di ${sulla.length} \xB7 ${fOra(f.pos.t ?? f.t)} \xB7 ${fM(f.pos.ele)} m \xB7 km ${fKm(f.pos.d)}${f.chi && f.chi !== "te" ? ` \xB7 di ${esc(f.chi)}` : ""}${f.id === cop ? " &nbsp;\xB7&nbsp; <span>copertina della gita</span>" : S.mia ? ' &nbsp;\xB7&nbsp; <button id="copertina" style="text-decoration:underline">metti in copertina</button>' : ""}</div>
+      <p contenteditable="${S.mia ? "true" : "false"}" id="didascalia">${esc(f.didascalia)}</p></div>
     <div class="miniature">${sulla.map((x) => `<button data-foto="${x.id}" class="${x.id === S.sel ? "sel" : ""}"><img src="${x.thumb}" alt=""></button>`).join("")}</div>` : `<div class="vuota" style="position:absolute;inset:0"><div style="text-align:center"><div class="f it" style="font-size:34px">Nessuna foto sulla traccia</div><p style="margin-top:10px;opacity:.8">Aggiungile da Nuova gita: trovano da sole il loro posto.</p></div></div><div class="velo"></div>`;
   const dd = $("#didascalia");
   if (dd) dd.oninput = () => {
@@ -3435,7 +3478,8 @@ function disegnaFotoScheda() {
   $("#asse").innerHTML = asseKm();
   agganciaProfilo();
   const senza = S.foto.filter((x) => !x.pos);
-  $("#dacollocare").innerHTML = senza.length ? `<div class="dacollocare"><div class="lab">Da collocare \xB7 ${S.attesa ? "ora clicca sul profilo nel punto giusto" : "scegli una foto, poi clicca sul profilo"}</div>
+  $("#dacollocare").innerHTML = senza.length && !S.mia ? `<div class="dacollocare"><div class="lab">${senza.length === 1 ? "Una foto non ha ancora" : senza.length + " foto non hanno ancora"} un posto sul percorso \xB7 ${esc(S.di?.nome || "chi ha fatto la gita")} pu\xF2 ${senza.length === 1 ? "collocarla" : "collocarle"} a mano</div>
+    <div class="lista">${senza.map((x) => `<button disabled style="cursor:default"><img src="${x.thumb}" alt=""><span>${x.chi && x.chi !== "te" ? "di " + esc(x.chi) : esc(x.nome)}</span></button>`).join("")}</div></div>` : senza.length ? `<div class="dacollocare"><div class="lab">Da collocare \xB7 ${S.attesa ? "ora clicca sul profilo nel punto giusto" : "scegli una foto, poi clicca sul profilo"}</div>
     <div class="lista">${senza.map((x) => `<button data-attesa="${x.id}" class="${S.attesa === x.id ? "att" : ""}"><img src="${x.thumb}" alt=""><span>${x.t ? "scattata alle " + fOra(x.t) : "senza ora"} \xB7 ${esc(x.nome)}</span></button>`).join("")}</div></div>` : "";
   if (S.terreno?.suolo) segniTerreno();
 }
@@ -3655,6 +3699,7 @@ function costruisciMeta(id = S.id) {
 }
 var salvando = null;
 async function salva() {
+  if (!S.mia) return false;
   if (salvando) return salvando;
   const stato = (t) => {
     const e = $("#statoSalva") || $("#statoScheda");
@@ -3691,7 +3736,7 @@ async function salva() {
 }
 var timerSalva = null;
 function salvaPiuTardi() {
-  if (S.esempio) return;
+  if (S.esempio || !S.mia) return;
   if (!S.id) {
     statoScheda();
     return;
@@ -3700,7 +3745,7 @@ function salvaPiuTardi() {
   timerSalva = setTimeout(() => salva().then(statoScheda), 1200);
 }
 function statoScheda() {
-  if (S.esempio) return;
+  if (S.esempio || !S.mia) return;
   const e = $("#statoScheda");
   if (!e) return;
   if (!S.id) {
@@ -3719,12 +3764,23 @@ async function elimina() {
     alert("Non sono riuscito a eliminarla: " + e.message);
   }
 }
+async function lascia() {
+  if (!confirm(`Togliere \xAB${titolo()}\xBB dal tuo diario? Resta in quello di ${S.di?.nome || "chi l\u2019ha fatta"}; le foto che hai aggiunto restano nella gita.`)) return;
+  try {
+    await archivio.lascia(S.id);
+    Object.assign(S, nuovaGitaVuota());
+    S.diario = null;
+    vai("diario");
+  } catch (e) {
+    alert("Non ci sono riuscito: " + e.message);
+  }
+}
 async function apriGita(id, esempio = false) {
   const e = $("#dElenco");
   if (e) e.insertAdjacentHTML("afterbegin", '<p class="caricamento">Apro la gita\u2026</p>');
   const sorgente = esempio ? archivioEsempio : archivio;
   try {
-    const { meta, gpx, ospiti = [], codice = null } = await sorgente.leggi(id);
+    const { meta, gpx, ospiti = [], codice = null, mia = true, di = null, condivisaCon = [] } = await sorgente.leggi(id);
     const g = leggiGPX(gpx);
     Object.assign(S, nuovaGitaVuota(), {
       id: meta.id || id,
@@ -3742,6 +3798,9 @@ async function apriGita(id, esempio = false) {
       sel: meta.copertina || null,
       codice,
       esempio,
+      mia,
+      di,
+      condivisaCon,
       dem: esempio && meta.dem ? ESEMPIO + meta.dem : null,
       carta: esempio && meta.carta ? ESEMPIO + meta.carta : null,
       foto: (meta.foto || []).map((f) => ({ ...f, url: null, thumb: null, pos: null }))
@@ -3757,6 +3816,7 @@ async function apriGita(id, esempio = false) {
         lonFoto: o.lonFoto,
         didascalia: "",
         chi: o.autore,
+        tua: !!o.tua,
         come: null,
         d: null,
         refG: o.refG,
@@ -3777,6 +3837,7 @@ async function apriGita(id, esempio = false) {
   } catch (err) {
     const p = $("#dElenco .caricamento");
     if (p) p.textContent = "Non riesco ad aprire la gita: " + err.message;
+    else alert("Non riesco ad aprire la gita: " + err.message);
   }
 }
 var MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
@@ -3795,16 +3856,17 @@ async function vistaDiario() {
   app.innerHTML = `
   <section class="banda diario" id="dBanda">${nav("diario", true)}<div id="dImg" class="vuota" style="position:absolute;inset:0"></div><div class="velo"></div>
     <div class="dtit"><h1>Diario</h1><p id="dSotto"></p></div><div class="dnum" id="dNum"></div></section>
-  <div class="dbarra"><span class="anni" id="anni"></span><span class="lab">Le gite sono salvate ${archivio.dove === "Drive" ? "nel tuo Google Drive" : "in questo browser"}</span>
+  <div class="dbarra"><span class="anni" id="anni"></span><span class="anni filtro" id="filtro"></span><span class="lab">Le gite sono salvate ${archivio.dove === "Drive" ? "nel tuo Google Drive" : "in questo browser"}</span>
     <span style="margin-left:auto"><button class="btn pri" data-vai="nuova">Nuova gita</button></span></div>
   <div id="dElenco"><p class="caricamento">Apro il diario\u2026</p></div>
   ${piede("Versione di prova \xB7 passo 2")}`;
   try {
     if (!S.diario) S.diario = await archivio.elenco();
   } catch (e) {
-    $("#dElenco").innerHTML = `<p class="caricamento">Non riesco a leggere il diario: ${esc(e.message)}</p>`;
+    if ($("#dElenco")) $("#dElenco").innerHTML = `<p class="caricamento">Non riesco a leggere il diario: ${esc(e.message)}</p>`;
     return;
   }
+  if (S.vista !== "diario" || !$("#dElenco")) return;
   S.diario.sort((a, b) => (b.inizio || 0) - (a.inizio || 0));
   if (!S.diario.length) {
     $("#dSotto").textContent = "Ancora nessuna gita.";
@@ -3812,25 +3874,39 @@ async function vistaDiario() {
     mostraEsempio($("#dEsempio"));
     return;
   }
-  const anni = [...new Set(S.diario.map(annoDi))];
-  if (!anni.includes(S.anno)) S.anno = anni[0];
-  disegnaDiario(anni);
+  disegnaDiario();
 }
-function disegnaDiario(anni) {
-  const lista = S.diario.filter((g) => annoDi(g) === S.anno);
+function disegnaDiario() {
+  const ricevute = S.diario.filter((g) => g.di).length;
+  if (!ricevute || S.filtro === "mie" && ricevute === S.diario.length) S.filtro = "tutte";
+  const visibili = S.diario.filter((g) => S.filtro === "tutte" || (S.filtro === "mie" ? !g.di : !!g.di));
+  $("#filtro").innerHTML = ricevute && ricevute < S.diario.length ? [["tutte", "Tutte"], ["mie", "Mie"], ["condivise", "Condivise con me"]].map(([k, t]) => `<button data-filtro="${k}" class="${k === S.filtro ? "att" : ""}">${t}</button>`).join("") : "";
+  $("#filtro").onclick = (e) => {
+    const b = e.target.closest("[data-filtro]");
+    if (b) {
+      S.filtro = b.dataset.filtro;
+      disegnaDiario();
+    }
+  };
+  const anni = [...new Set(visibili.map(annoDi))];
+  if (!anni.includes(S.anno)) S.anno = anni[0];
+  const lista = visibili.filter((g) => annoDi(g) === S.anno);
   $("#anni").innerHTML = anni.map((a) => `<button data-anno="${a}" class="${a === S.anno ? "att" : ""}">${a}</button>`).join("");
   $("#anni").onclick = (e) => {
     const b = e.target.closest("[data-anno]");
     if (!b) return;
     S.anno = isNaN(+b.dataset.anno) ? b.dataset.anno : +b.dataset.anno;
-    disegnaDiario(anni);
+    disegnaDiario();
   };
   const km = lista.reduce((s, g) => s + (g.km || 0), 0), su = lista.reduce((s, g) => s + (g.su || 0), 0), ore = lista.reduce((s, g) => s + (g.inMoto || g.totale || 0), 0) / 3600;
-  $("#dSotto").textContent = lista.length === 1 ? "Una gita, per ora." : `${lista.length} gite${typeof S.anno === "number" ? " nel " + S.anno : ""}.`;
+  const altrui = lista.filter((g) => g.di).length;
+  $("#dSotto").textContent = lista.length === 1 ? altrui ? "Una gita, condivisa con te." : "Una gita, per ora." : `${lista.length} gite${typeof S.anno === "number" ? " nel " + S.anno : ""}${altrui && altrui < lista.length ? `, ${altrui === 1 ? "una condivisa" : altrui + " condivise"} con te` : ""}.`;
   const num = (l, v, u = "") => `<div><div class="lab" style="color:rgba(246,241,231,.82)">${l}</div><div class="v" style="color:#fff;font-size:34px">${v} <small style="color:rgba(246,241,231,.8)">${u}</small></div></div>`;
   $("#dNum").innerHTML = num("Gite", lista.length) + num("In cammino", fKm(km * 1e3), "km") + num("Saliti", "+" + fM(su), "m") + num("Ore sui sentieri", it(Math.round(ore)));
   const prima = lista.find((g) => g.copertina);
   const dImg = $("#dImg");
+  dImg.className = "vuota";
+  dImg.innerHTML = "";
   if (prima) archivio.immagine(prima.copertina.m).then((u) => {
     if (!u) return;
     dImg.className = "";
@@ -3873,13 +3949,20 @@ function disegnaDiario(anni) {
 var quando = (g) => g.inizio ? fData(g.inizio) : "Senza data";
 var conChi = (g) => {
   const p = (g.con || "").split(/,| e /).map((x) => x.trim()).filter(Boolean);
-  return p.length ? "con " + p.join(" e ") : "da solo";
+  return p.length ? "con " + p.join(" e ") : g.di ? "" : "da solo";
 };
+var sottotitolo = (g) => esc([
+  quando(g),
+  g.di ? "di " + g.di.nome : "",
+  conChi(g),
+  !g.di && g.condivisa ? "condivisa con " + (g.condivisa === 1 ? "1 persona" : g.condivisa + " persone") : ""
+].filter(Boolean).join(" \xB7 "));
 var tempo = (g) => g.inMoto ? fDur(g.inMoto) : g.totale ? fDur(g.totale) : "\u2014";
 var copImg = (g, grande) => g.copertina ? `<img data-m="${g.copertina.m}" ${grande ? `data-g="${g.copertina.g}"` : ""} alt="">` : `<div class="nocop">${sparkline(g.profilo, 600, 150)}<span class="lab">nessuna foto \xB7 il profilo della gita</span></div>`;
 function schedaGrande(g) {
-  return `<article class="gg" data-gita="${g.id}"><div class="cop">${copImg(g, true)}${g.nFoto ? `<span class="nf">${g.nFoto} foto${g.codice ? " \xB7 in compagnia" : ""}</span>` : ""}</div>
-    <div><div class="lab" style="font-size:14px">${quando(g)} \xB7 ${esc(conChi(g))}</div><h3>${esc(g.titolo)}</h3>
+  const nf = [g.nFoto ? g.nFoto + " foto" : "", g.codice ? "in compagnia" : "", g.di ? "condivisa con te" : ""].filter(Boolean).join(" \xB7 ");
+  return `<article class="gg ${g.di ? "ricevuta" : ""}" data-gita="${g.id}"><div class="cop">${copImg(g, true)}${nf ? `<span class="nf">${nf}</span>` : ""}</div>
+    <div><div class="lab" style="font-size:14px">${sottotitolo(g)}</div><h3>${esc(g.titolo)}</h3>
       ${g.nota ? `<p class="f it nota">\xAB${esc(g.nota)}\xBB</p>` : ""}
       <div style="margin-top:22px">${sparkline(g.profilo, 560, 64)}</div>
       <div class="gnum"><div><div class="lab">Distanza</div><div class="v">${fKm(g.km * 1e3)} <small>km</small></div></div>
@@ -3888,8 +3971,8 @@ function schedaGrande(g) {
         <div><div class="lab">Vetta</div><div class="v">${fM(g.max)} <small>m</small></div></div></div></div></article>`;
 }
 function schedaPiccola(g, rientro) {
-  return `<article class="gp ${rientro ? "rientro" : ""}" data-gita="${g.id}"><div class="cop">${copImg(g, false)}</div>
-    <div><div class="lab" style="font-size:14px">${quando(g)} \xB7 ${esc(conChi(g))}</div><h3>${esc(g.titolo)}</h3>
+  return `<article class="gp ${rientro ? "rientro" : ""} ${g.di ? "ricevuta" : ""}" data-gita="${g.id}"><div class="cop">${copImg(g, false)}${g.di ? '<span class="nf">condivisa con te</span>' : ""}</div>
+    <div><div class="lab" style="font-size:14px">${sottotitolo(g)}</div><h3>${esc(g.titolo)}</h3>
       ${g.nota ? `<p class="f it nota">\xAB${esc(g.nota)}\xBB</p>` : ""}
       <div style="display:flex;align-items:end;gap:28px;margin-top:18px">${sparkline(g.profilo, 240, 46)}
         <div style="font-size:15px;line-height:1.6;color:#3d3a33">${fKm(g.km * 1e3)} km \xB7 +${fM(g.su)} m<br>${tempo(g)} \xB7 ${fM(g.max)} m \xB7 ${esc(g.diff || "")}</div></div></div></article>`;
@@ -3899,23 +3982,87 @@ function personeScheda(ps) {
   const perAutore = /* @__PURE__ */ new Map();
   S.foto.filter((f) => f.chi && f.chi !== "te").forEach((f) => perAutore.set(f.chi, (perAutore.get(f.chi) || 0) + 1));
   const nomi = [.../* @__PURE__ */ new Set([...ps, ...perAutore.keys()])];
-  const io = S.utente ? iniziali(S.utente.nome || S.utente.email) : "Tu";
-  return `<div><span class="av" style="background:#2b2a26">${esc(io)}</span>la traccia${mie ? `, ${mie} foto` : ""}${S.note.trim() ? ", le note" : ""}</div>` + nomi.map((p, i) => {
+  const autore = S.mia ? S.utente : S.di, io = autore ? iniziali(autore.nome || autore.email) : "Tu";
+  const vedono = new Set(S.condivisaCon.map((c) => c.nome));
+  return `<div><span class="av" style="background:#2b2a26">${esc(io)}</span>${S.mia ? "" : esc(S.di?.nome || "") + " \xB7 "}la traccia${mie ? `, ${mie} foto` : ""}${S.note.trim() ? ", le note" : ""}</div>` + nomi.map((p, i) => {
     const n = perAutore.get(p) || 0;
-    return `<div><span class="av" style="background:${COLORI[i % 4]}">${esc(iniziali(p))}</span>${esc(p)} \xB7 ${n ? `${n} foto` : S.codice ? "pu\xF2 aggiungere le sue foto con il codice" : "nessuna foto"}</div>`;
+    return `<div><span class="av" style="background:${COLORI[i % 4]}">${esc(iniziali(p))}</span>${esc(p)} \xB7 ${n ? `${n} foto` : vedono.has(p) ? "la trova nel suo diario" : S.codice ? "pu\xF2 aggiungere le sue foto con il link" : "nessuna foto"}</div>`;
   }).join("");
 }
 var linkCodice = (c) => `${location.origin}${location.pathname}#c=${c}`;
+var linkGita = (id) => `${location.origin}${location.pathname}#g=${id}`;
+var mailtoCondivisa = (lista) => `mailto:${lista.map((c) => c.email).join(",")}?subject=${encodeURIComponent("Libro di vetta \xB7 " + titolo())}&body=${encodeURIComponent(
+  `Ciao! Ho condiviso con te la gita \xAB${titolo()}\xBB nel Libro di vetta. La trovi nel tuo diario, oppure qui:
+${linkGita(S.id)}
+
+Se hai foto di quella giornata, puoi aggiungerle tu.`
+)}`;
 function disegnaCompagnia() {
   const box = $("#compagnia");
   if (!box) return;
-  if (!archivio.apriCompagnia || !S.id || S.esempio) {
+  if (S.esempio || !S.id || !archivio.apriCompagnia) {
     box.innerHTML = "";
     return;
   }
+  if (!S.mia) return disegnaRicevuta(box);
+  box.innerHTML = `<div class="compagnia condiv">
+    ${archivio.condividi ? '<div class="lab">Condivisa con gli iscritti</div><div id="conChi"></div><div class="sep"></div>' : ""}
+    <div class="lab">Con un link \xB7 anche per chi non \xE8 iscritto</div><div id="conLink"></div></div>`;
+  if (archivio.condividi) disegnaConChi();
+  disegnaLink();
+}
+async function disegnaConChi(avviso = "") {
+  const box = $("#conChi");
+  if (!box) return;
+  box.classList.remove("occupato");
+  const con = S.condivisaCon;
+  box.innerHTML = `<div class="chips">${con.length ? con.map((c, i) => `<span class="chip" title="${esc(c.email)}"><span class="av" style="background:${COLORI[(i + 1) % 4]}">${esc(iniziali(c.nome || c.email))}</span>${esc(c.nome || c.email)}<button data-noncond="${esc(c.email)}" title="Non condividere pi\xF9 con ${esc(c.nome || c.email)}">\xD7</button></span>`).join("") : '<span class="nessuno">Per ora la vedi solo tu.</span>'}</div>
+    <select id="conNuovo" class="scelta" disabled><option>Carico gli iscritti\u2026</option></select>
+    <p>Chi aggiungi la trova nel suo diario, con il giro sul terreno e le foto, e pu\xF2 aggiungere le sue. Non pu\xF2 cambiarla n\xE9 eliminarla.${con.length && !avviso ? ` <a href="${esc(mailtoCondivisa(con))}">Avvisa con un\u2019email</a>.` : ""}</p>
+    ${avviso ? `<p class="fatto">${avviso}</p>` : ""}`;
+  box.onclick = (e) => {
+    const b = e.target.closest("[data-noncond]");
+    if (!b) return;
+    const c = con.find((x) => x.email === b.dataset.noncond);
+    if (confirm(`Smettere di condividere \xAB${titolo()}\xBB con ${c?.nome || b.dataset.noncond}? Sparisce dal suo diario; le foto che ha aggiunto restano nella gita.`))
+      cambiaCondivisione(con.map((x) => x.email).filter((x) => x !== b.dataset.noncond));
+  };
+  let pers;
+  try {
+    if (!S.persone) S.persone = await archivio.persone();
+    pers = S.persone;
+  } catch (e) {
+    const sel2 = $("#conNuovo");
+    if (sel2) sel2.outerHTML = `<p class="fatto">${e.codice === "AZIONE" ? "Per condividere con gli iscritti va aggiornato il custode (Codice.gs) su Apps Script." : esc(e.message)}</p>`;
+    return;
+  }
+  const sel = $("#conNuovo");
+  if (!sel || S.condivisaCon !== con) return;
+  const liberi = pers.filter((p) => !con.some((c) => c.email === p.email));
+  sel.innerHTML = `<option value="">${liberi.length ? "Condividi con\u2026" : pers.length ? "Condivisa con tutti gli iscritti" : "Non ci sono altri iscritti"}</option>` + liberi.map((p) => `<option value="${esc(p.email)}">${esc(p.nome)} \xB7 ${esc(p.email)}</option>`).join("");
+  sel.disabled = !liberi.length;
+  sel.onchange = () => {
+    if (sel.value) cambiaCondivisione([...con.map((c) => c.email), sel.value], sel.value);
+  };
+}
+async function cambiaCondivisione(emails, nuovo = null) {
+  const box = $("#conChi");
+  if (box) box.classList.add("occupato");
+  try {
+    S.condivisaCon = await archivio.condividi(S.id, emails);
+    S.diario = null;
+    const n = nuovo && S.condivisaCon.find((c) => c.email === nuovo);
+    disegnaConChi(n ? `Fatto: ${esc(n.nome)} la trova nel suo diario. <a href="${esc(mailtoCondivisa([n]))}">Avvisa con un\u2019email</a>` : "");
+    $(".persone").innerHTML = personeScheda(persone());
+  } catch (e) {
+    disegnaConChi(esc("Non ci sono riuscito: " + e.message));
+  }
+}
+function disegnaLink() {
+  const box = $("#conLink");
+  if (!box) return;
   if (!S.codice) {
-    box.innerHTML = `<div class="compagnia"><div class="lab">Gita in solitaria</div><p>Solo tu vedi questa gita. Aprila in compagnia per ricevere le foto degli amici.</p>
-      <button class="btn out" id="apriComp">Apri in compagnia</button></div>`;
+    box.innerHTML = `<p>Chi apre il link vede la gita e aggiunge le sue foto, senza accedere. Lo chiudi quando vuoi.</p><button class="btn out" id="apriComp" style="margin-top:12px">Crea il link</button>`;
     $("#apriComp").onclick = async () => {
       $("#apriComp").disabled = true;
       try {
@@ -3924,7 +4071,7 @@ function disegnaCompagnia() {
       } catch (e) {
         alert(e.message);
       }
-      disegnaCompagnia();
+      disegnaLink();
       $(".persone").innerHTML = personeScheda(persone());
     };
     return;
@@ -3932,11 +4079,10 @@ function disegnaCompagnia() {
   const q = (0, import_qrcode_generator.default)(0, "M");
   q.addData(linkCodice(S.codice));
   q.make();
-  box.innerHTML = `<div class="compagnia"><div class="lab">Gita in compagnia \xB7 codice</div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-top:8px">
+  box.innerHTML = `<div style="display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-top:8px">
       <div><div class="codice">${S.codice}</div><p>Manda il link o fai inquadrare il QR: chi lo apre vede la gita e aggiunge le sue foto, senza accedere. Le trovi qui alla prossima apertura.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="condividi">Condividi il link</button><button class="btn out" id="copia">Copia</button><button class="btn" id="chiudiComp" style="color:#8a2a10">Chiudi il codice</button></div></div>
-      <div class="qr">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div></div></div>`;
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="condividi">Condividi il link</button><button class="btn out" id="copia">Copia</button><button class="btn" id="chiudiComp" style="color:#8a2a10">Chiudi il link</button></div></div>
+      <div class="qr">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div></div>`;
   const link = linkCodice(S.codice);
   $("#copia").onclick = async () => {
     try {
@@ -3955,7 +4101,7 @@ function disegnaCompagnia() {
     } else $("#copia").click();
   };
   $("#chiudiComp").onclick = async () => {
-    if (!confirm("Chiudere il codice? Chi ce l\u2019ha non potr\xE0 pi\xF9 aggiungere foto. Quelle gi\xE0 arrivate restano.")) return;
+    if (!confirm("Chiudere il link? Chi ce l\u2019ha non potr\xE0 pi\xF9 vedere la gita n\xE9 aggiungere foto. Quelle gi\xE0 arrivate restano.")) return;
     try {
       await archivio.chiudiCompagnia(S.id);
       S.codice = null;
@@ -3964,8 +4110,84 @@ function disegnaCompagnia() {
     } catch (e) {
       alert(e.message);
     }
-    disegnaCompagnia();
+    disegnaLink();
+    $(".persone").innerHTML = personeScheda(persone());
   };
+}
+function disegnaRicevuta(box, stato = "") {
+  const tue = S.foto.filter((f) => f.tua).length, chi = esc(S.di?.nome || "chi ha fatto la gita");
+  box.innerHTML = `<div class="compagnia"><div class="lab">Condivisa con te da ${chi}</div>
+    <p>Se hai foto di quella giornata, aggiungile: arrivano nella gita di ${chi} firmate con il tuo nome e trovano da sole il loro punto sul percorso, grazie all\u2019ora di scatto.${tue ? ` Finora ne hai aggiunte ${tue}.` : ""}</p>
+    <div class="caduta piccola" id="rCaduta"><button class="btn pri" id="rScegli">Aggiungi le tue foto</button><input type="file" id="rFile" multiple accept="image/*" hidden><span class="lab">oppure trascinale qui</span></div>
+    <p id="rStato">${stato}</p></div>`;
+  const inp = $("#rFile"), cad = $("#rCaduta");
+  $("#rScegli").onclick = () => inp.click();
+  inp.onchange = () => {
+    caricaMie([...inp.files]);
+    inp.value = "";
+  };
+  cad.ondragover = (e) => {
+    e.preventDefault();
+    cad.classList.add("sopra");
+  };
+  cad.ondragleave = () => cad.classList.remove("sopra");
+  cad.ondrop = (e) => {
+    e.preventDefault();
+    cad.classList.remove("sopra");
+    caricaMie([...e.dataTransfer.files]);
+  };
+}
+async function caricaMie(files) {
+  const stato = (t) => {
+    const e = $("#rStato");
+    if (e) e.textContent = t;
+  };
+  const img = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png)$/i.test(f.name));
+  const id = S.id;
+  let ok = 0, ultima = null, errore = "";
+  $("#rScegli").disabled = true;
+  for (let i = 0; i < img.length; i++) {
+    stato(`Invio la foto ${i + 1} di ${img.length}\u2026`);
+    try {
+      const f = await leggiFoto(img[i]), r = await archivio.fotoCondivisa(id, f);
+      if (S.id !== id) return;
+      S.foto.push({
+        id: r.id,
+        nome: f.nome,
+        t: f.t,
+        fuso: f.fuso,
+        latFoto: f.latFoto,
+        lonFoto: f.lonFoto,
+        didascalia: "",
+        chi: r.autore || S.utente?.nome || "te",
+        tua: true,
+        come: null,
+        d: null,
+        refG: r.refG,
+        refM: r.refM,
+        w: f.w,
+        h: f.h,
+        url: f.url,
+        thumb: f.thumb,
+        pos: null
+      });
+      ok++;
+      ultima = r.id;
+    } catch (e) {
+      errore = `${img[i].name}: ${e.message}`;
+      if (e.codice === "PIENA" || e.codice === "NON_TROVATA") break;
+    }
+  }
+  if (S.id !== id || S.vista !== "scheda") return;
+  collocaFoto(S.foto, S.punti);
+  ordina(S.foto);
+  const nuova = S.foto.find((f) => f.id === ultima && f.pos);
+  if (nuova) S.sel = nuova.id;
+  S.diario = null;
+  disegnaFotoScheda();
+  $(".persone").innerHTML = personeScheda(persone());
+  const fuori = S.foto.filter((f) => f.tua && !f.pos).length;
+  disegnaRicevuta($("#compagnia"), esc([ok ? `Fatto: ${ok === 1 ? "una foto inviata" : ok + " foto inviate"}.` : "", fuori ? `${fuori === 1 ? "Una non trova il suo posto" : fuori + " non trovano il loro posto"} sul percorso: ${S.di?.nome || "chi ha fatto la gita"} pu\xF2 ${fuori === 1 ? "collocarla" : "collocarle"} a mano.` : "", errore].filter(Boolean).join(" ")));
 }
 function vistaAccesso(messaggio = "") {
   S.vista = "accesso";
@@ -3989,15 +4211,30 @@ function vistaAccesso(messaggio = "") {
     $("#gbtn").innerHTML = `<p class="avviso">${esc(e.message)}</p>`;
   });
 }
+var ultimoUtente = null;
 async function entra() {
   try {
     S.utente = await archivio.chiSono();
-    vai("diario");
   } catch (e) {
     S.utente = null;
     accesso.esci();
     vistaAccesso(e.message);
+    return;
   }
+  if (ultimoUtente !== S.utente.email) {
+    Object.assign(S, nuovaGitaVuota());
+    S.diario = null;
+    S.persone = null;
+    S.filtro = "tutte";
+  }
+  ultimoUtente = S.utente.email;
+  const g = gitaNelLink();
+  if (!g) return vai("diario");
+  history.replaceState(null, "", location.pathname + location.search);
+  fermaTerreno();
+  S.vista = "diario";
+  await vistaDiario();
+  apriGita(g);
 }
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#tu") || !accesso || !S.utente) return;
@@ -4160,6 +4397,10 @@ async function vistaGestione() {
     }
   };
 }
+var gitaNelLink = () => {
+  const m = /[#&]g=([A-Za-z0-9_-]{4,100})/.exec(location.hash);
+  return m ? m[1] : null;
+};
 var codiceNelLink = () => {
   const m = /[#&?]c=([A-Za-z0-9]{6,12})/.exec(location.hash + location.search);
   return m ? m[1].toUpperCase() : null;
@@ -4176,10 +4417,15 @@ function avvio() {
   vai("diario");
 }
 window.addEventListener("hashchange", () => {
-  if (codiceNelLink() || S.vista === "ospite") avvio();
+  if (codiceNelLink() || S.vista === "ospite") return avvio();
+  const g = gitaNelLink();
+  if (g && S.utente) {
+    history.replaceState(null, "", location.pathname + location.search);
+    apriGita(g);
+  }
 });
 if (CFG.prova) {
-  window.__ldv = { S, accesso, avvio, archivio, profiloBreve, apriGita };
+  window.__ldv = { S, accesso, avvio, archivio, profiloBreve, apriGita, vai };
   if (CFG.prova.file) (async () => {
     const prendi = async (u) => new File([await (await fetch(u)).blob()], u.split("/").pop(), { type: /\.gpx$/.test(u) ? "application/gpx+xml" : "image/jpeg" });
     S.vista = "nuova";
